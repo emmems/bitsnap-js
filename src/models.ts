@@ -46,6 +46,40 @@ export namespace BitsnapModels {
   });
   export type Variant = z.infer<typeof VariantSchema>;
 
+  export const PRODUCT_SORT_KEYS = [
+    "manual",
+    "newest",
+    "updated",
+    "name_asc",
+    "name_desc",
+    "price_asc",
+    "price_desc",
+    "bestselling",
+  ] as const;
+  export type ProductSortKey = (typeof PRODUCT_SORT_KEYS)[number];
+
+  export const CategoryRefSchema = z.object({
+    id: z.string(),
+    slug: z.string(),
+    name: z.string(),
+  });
+  export type CategoryRef = z.infer<typeof CategoryRefSchema>;
+
+  export const PublicCategorySchema = z.object({
+    id: z.string(),
+    slug: z.string(),
+    name: z.string(),
+    description: z.string().nullable().default(null),
+    defaultSort: z.string() as z.ZodType<ProductSortKey | (string & {})>,
+    productCount: z.number(),
+  });
+  export type PublicCategory = z.infer<typeof PublicCategorySchema>;
+
+  export const PublicCategoryListSchema = z.object({
+    items: z.array(PublicCategorySchema),
+  });
+  export type PublicCategoryList = z.infer<typeof PublicCategoryListSchema>;
+
   export const AdditionalSchema = z.object({
     sku: z.string().optional(),
     baselinkerFields: BaselinkerFieldsSchema.optional(),
@@ -72,6 +106,7 @@ export namespace BitsnapModels {
     variants: z.array(VariantSchema).optional(),
     estimatedDeliveryAt: z.number().optional(),
     pricing: ProductPricingSchema.optional(),
+    categories: z.array(CategoryRefSchema).optional(),
   });
   export type Item = z.infer<typeof ItemSchema>;
 

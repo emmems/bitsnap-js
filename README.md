@@ -24,7 +24,7 @@ It uses modern libraries like:
 
 ### Public API client:
 
-- `createBitsnapClient`: products, orders, coupons, webhooks, checkout links, test payments, stats
+- `createBitsnapClient`: products, categories, orders, coupons, webhooks, checkout links, test payments, stats
 - Test keys (`bs_test_…`) and the test gateway: settle test orders with `settleTestPayment`
 - `Idempotency-Key` on every write, typed `BitsnapApiError`
 - `chat`: the creator side of the paid chat (inbox, replies, channels, moderation) and buyer tokens for the embedded widget
@@ -32,7 +32,8 @@ It uses modern libraries like:
 ### Product Management:
 
 - Fetches product details from Bitsnap
-- Retrieves product lists with pagination
+- Retrieves product lists with pagination, category filtering, sorting and search
+- Lists storefront-visible product categories (`BitsnapBackend.getCategories`)
 - Handles product variants
 - Supports product availability notifications
 
@@ -116,7 +117,8 @@ orders that are not waiting for a payment (`order_not_settleable`).
 | Service | Methods |
 | --- | --- |
 | `account` | `get()` |
-| `products` | `list(req)`, `get(id)`, `create(req)`, `update(req)` |
+| `products` | `list(req)` (supports `category`, `sort`, `search`, `includeDrafts`), `get(id)`, `create(req)`, `update(req)` |
+| `categories` | `list(req?)`, `create(req)`, `update(req)`, `delete({ id })`, `setProductCategories(req)` |
 | `orders` | `list(req)`, `get(id)` |
 | `coupons` | `list()`, `create`, `update`, `delete`, `createCode`, `updateCode`, `deleteCode` |
 | `webhooks` | `list()`, `create(req)` (returns `signingSecret` once), `delete({ id })` |
@@ -177,6 +179,33 @@ try {
 ```
 
 Network failures and timeouts throw the underlying `fetch` error.
+
+### Categories & sorting
+
+`bitsnap.categories` manages product categories and product-to-category
+assignments (reads need `products:read`, writes need `products:write` plus the
+key's write switch; shared across test and live mode, like products).
+
+```ts
+const { categories } = await bitsnap.categories.list({ visibleOnly: true });
+
+const { category } = await bitsnap.categories.create({
+  name: "Ebooks",
+  description: "Digital books",
+  defaultSort: "bestselling",
+});
+
+await bitsnap.categories.setProductCategories({
+  productId: "prodv2_…",
+  categoryIds: [category.id], // replaces assignments (max 20)
+});
+
+const { products, nextCursor } = await bitsnap.products.list({
+  category: "ebooks", // slug, cat_… id, or comma-separated list (max 10)
+  sort: "price_asc", // manual | newest | updated | name_asc | name_desc | price_asc | price_desc | bestselling
+  limit: 20,
+});
+```
 
 ### Payment links
 
@@ -421,7 +450,7 @@ if (product) {
 }
 ```
 
-#### `BitsnapBackend.getProducts(projectID: string, limit: number, offset: number, requestInit?: RequestInit, opts?: { groupVariants?: boolean; includeDrafts?: boolean })`
+#### `BitsnapBackend.getProducts(projectID: string, limit: number, offset: number, requestInit?: RequestInit, opts?: GetProductsOptions)`
 
 Fetches a list of products with pagination. By default only **published**
 products come back, read from the public storefront endpoints (no API key).
@@ -429,10 +458,20 @@ To receive the project's drafts as well, pass `includeDrafts: true` **and**
 configure the project API key with `BitsnapBackend.setApiKey(...)` first: that
 path uses the public API (`/api/v1`, `products.list`) and the call throws before
 fetching when the key is missing. Each item exposes `isPublished` so drafts can
-be told apart from published products.
+be told apart from published products, and optional `categories` (`{ id, slug, name }[]`)
+when the product belongs to categories.
 
-Notes: `groupVariants` has no effect (the public list has one row per product).
-With `includeDrafts` the API pages by cursor, so `offset` is served by reading
+Optional `opts` fields:
+- `category?: string | readonly string[]` — filter by a category slug (or `cat_…` id
+  when `includeDrafts: true`), or up to 10 categories (OR semantics).
+- `sort?: ProductSortKey` — one of `"manual"`, `"newest"`, `"updated"`,
+  `"name_asc"`, `"name_desc"`, `"price_asc"`, `"price_desc"`, `"bestselling"`.
+  When omitted, uses the category or shop default (or `id DESC` with `includeDrafts`).
+- `search?: string` — case-insensitive product name search.
+- `includeDrafts?: boolean` — include draft and unpublished products via `/api/v1` (requires API key).
+- `groupVariants?: boolean` — no effect (the public list has one row per product); kept for compatibility.
+
+Notes: with `includeDrafts` the API pages by cursor, so `offset` is served by reading
 pages from the start, items carry the fields the API returns (no `description`,
 `pricing` or `metadata`), and `data.totalCount` is exact only on the last page;
 while more pages exist it is `offset + limit + 1`, i.e. a lower bound.
@@ -445,7 +484,7 @@ const result = await BitsnapBackend.getProducts(
   10, // limit
   0, // offset
   undefined, // requestInit (optional)
-  { groupVariants: true } // options (optional)
+  { category: ["ebooks", "courses"], sort: "bestselling" } // options (optional)
 );
 
 console.log("Products:", result.data.result);
@@ -461,11 +500,26 @@ const withDrafts = await BitsnapBackend.getProducts(
   10,
   0,
   undefined,
-  { includeDrafts: true }
+  { includeDrafts: true, category: "ebooks", sort: "price_asc" }
 );
 
 for (const product of withDrafts.data.result) {
-  console.log(product.name, product.isPublished);
+  console.log(product.name, product.isPublished, product.categories);
+}
+```
+
+#### `BitsnapBackend.getCategories(projectID: string, requestInit?: RequestInit)`
+
+Fetches the storefront-visible categories of a project ordered by position (no API key).
+Returns `{ items: PublicCategory[] }` where each category has
+`{ id, slug, name, description, defaultSort, productCount }`.
+
+```typescript
+import { BitsnapBackend } from "bitsnap-js/backend";
+
+const { items: categories } = await BitsnapBackend.getCategories("your-project-id");
+for (const category of categories) {
+  console.log(category.slug, category.name, category.productCount, category.defaultSort);
 }
 ```
 

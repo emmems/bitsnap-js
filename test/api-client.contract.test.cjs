@@ -99,6 +99,7 @@ test("every RPC of the API has a method on the client", () => {
   const methods = {
     account: ["get"],
     products: ["list", "get", "create", "update"],
+    categories: ["list", "create", "update", "delete", "setProductCategories"],
     orders: ["list", "get"],
     coupons: ["list", "create", "update", "delete", "createCode", "updateCode", "deleteCode"],
     webhooks: ["list", "create", "delete"],

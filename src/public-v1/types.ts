@@ -61,6 +61,8 @@ export type Product = {
   revision: number;
   createdAt?: string;
   updatedAt?: string;
+  /** Categories the product belongs to, ordered by category position. Absent on older servers. */
+  categories?: CategoryRef[];
 };
 
 export type ListProductsRequest = {
@@ -70,6 +72,16 @@ export type ListProductsRequest = {
   cursor?: string;
   /** False (default): only PUBLISHED products. */
   includeDrafts?: boolean;
+  /**
+   * Filter by category slug or id (`cat_…`), or a comma-separated list of up to
+   * 10 slugs/ids (OR semantics). Empty returns all products.
+   */
+  category?: string;
+  /**
+   * Sort order. When omitted, keeps the legacy `id DESC` order and `p:<id>`
+   * cursors.
+   */
+  sort?: ProductSortKey;
 };
 export type ListProductsResponse = { products: Product[]; nextCursor: string };
 
@@ -109,6 +121,96 @@ export type UpdateProductRequest = {
   variants?: VariantInput[];
 };
 export type UpdateProductResponse = { product: Product };
+
+// ---- categories ------------------------------------------------------------
+
+/** Allowlisted product sort keys shared across storefront, public REST and API v1. */
+export type ProductSortKey =
+  | "manual"
+  | "newest"
+  | "updated"
+  | "name_asc"
+  | "name_desc"
+  | "price_asc"
+  | "price_desc"
+  | "bestselling";
+
+/** A lightweight reference to a category attached to a product. */
+export type CategoryRef = {
+  /** Opaque category id (`cat_…`). */
+  id: string;
+  /** URL slug of the category, unique among active categories of the project. */
+  slug: string;
+  /** Display name of the category. */
+  name: string;
+};
+
+/** A product category of the project. */
+export type Category = {
+  /** Opaque category id (`cat_…`). */
+  id: string;
+  /** Display name (1 to 100 characters). */
+  name: string;
+  /** URL slug, generated from the name and stable across renames. */
+  slug: string;
+  /** Optional description (up to 1000 characters). Empty string when unset. */
+  description: string;
+  /** Zero-based display order of the category in the storefront and dashboard. */
+  position: number;
+  /** Whether the category is shown on the public storefront. */
+  visibleOnStorefront: boolean;
+  /** Default product sort key for this category. */
+  defaultSort: ProductSortKey | (string & {});
+  /** Number of active (non-deleted, non-archived) products currently in this category. */
+  productCount: number;
+  /** RFC 3339. */
+  createdAt?: string;
+  /** RFC 3339. */
+  updatedAt?: string;
+};
+
+export type ListCategoriesRequest = {
+  /** When true, return only categories visible on the storefront. */
+  visibleOnly?: boolean;
+};
+export type ListCategoriesResponse = { categories: Category[] };
+
+export type CreateCategoryRequest = {
+  /** Display name (1 to 100 characters). */
+  name: string;
+  /** Optional description (up to 1000 characters). */
+  description?: string;
+  /** Whether the category is shown on the storefront. Defaults to true. */
+  visibleOnStorefront?: boolean;
+  /** Default storefront sort key. Defaults to `"newest"`. */
+  defaultSort?: ProductSortKey;
+};
+export type CreateCategoryResponse = { category: Category };
+
+export type UpdateCategoryRequest = {
+  /** Id of the category (`cat_…`). */
+  id: string;
+  /** New display name (1 to 100 characters). Omit to keep. */
+  name?: string;
+  /** New description (up to 1000 characters; empty string clears it). Omit to keep. */
+  description?: string;
+  /** Whether the category is shown on the storefront. Omit to keep. */
+  visibleOnStorefront?: boolean;
+  /** New default storefront sort key. Omit to keep. */
+  defaultSort?: ProductSortKey;
+};
+export type UpdateCategoryResponse = { category: Category };
+
+export type DeleteCategoryRequest = { id: string };
+export type DeleteCategoryResponse = Record<string, never>;
+
+export type SetProductCategoriesRequest = {
+  /** Id of the product (`prodv2_…`). Payment link products are refused. */
+  productId: string;
+  /** Complete list of category ids (`cat_…`) the product should belong to (at most 20). */
+  categoryIds: string[];
+};
+export type SetProductCategoriesResponse = { categories: CategoryRef[] };
 
 // ---- orders ----------------------------------------------------------------
 

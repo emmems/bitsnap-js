@@ -4,6 +4,8 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { CategoryRef, CategoryRefJson } from "./categories_pb";
+import { file_bitsnap_v1_categories } from "./categories_pb";
 import type { Money, MoneyJson } from "./common_pb";
 import { file_bitsnap_v1_common } from "./common_pb";
 import type { Timestamp, TimestampJson } from "@bufbuild/protobuf/wkt";
@@ -14,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file bitsnap/v1/products.proto.
  */
 export const file_bitsnap_v1_products: GenFile = /*@__PURE__*/
-  fileDesc("ChliaXRzbmFwL3YxL3Byb2R1Y3RzLnByb3RvEgpiaXRzbmFwLnYxIn0KB1ZhcmlhbnQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIgCgVwcmljZRgDIAEoCzIRLmJpdHNuYXAudjEuTW9uZXkSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQFCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSLgAgoHUHJvZHVjdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAIgBARIfChJhdmFpbGFibGVfcXVhbnRpdHkYBSABKAVIAYgBARIOCgZpbWFnZXMYBiADKAkSJQoIdmFyaWFudHMYByADKAsyEy5iaXRzbmFwLnYxLlZhcmlhbnQSEAoIcmV2aXNpb24YCCABKAUSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCCAoGX3ByaWNlQhUKE19hdmFpbGFibGVfcXVhbnRpdHkiXAoTTGlzdFByb2R1Y3RzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkSDQoFbGltaXQYAiABKAUSDgoGY3Vyc29yGAMgASgJEhYKDmluY2x1ZGVfZHJhZnRzGAQgASgIIlIKFExpc3RQcm9kdWN0c1Jlc3BvbnNlEiUKCHByb2R1Y3RzGAEgAygLMhMuYml0c25hcC52MS5Qcm9kdWN0EhMKC25leHRfY3Vyc29yGAIgASgJIh8KEUdldFByb2R1Y3RSZXF1ZXN0EgoKAmlkGAEgASgJIjoKEkdldFByb2R1Y3RSZXNwb25zZRIkCgdwcm9kdWN0GAEgASgLMhMuYml0c25hcC52MS5Qcm9kdWN0IoIBCgxWYXJpYW50SW5wdXQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIgCgVwcmljZRgDIAEoCzIRLmJpdHNuYXAudjEuTW9uZXkSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQFCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSLlAQoUQ3JlYXRlUHJvZHVjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIgCgVwcmljZRgCIAEoCzIRLmJpdHNuYXAudjEuTW9uZXkSKQoGc3RhdHVzGAMgASgOMhkuYml0c25hcC52MS5Qcm9kdWN0U3RhdHVzEh8KEmF2YWlsYWJsZV9xdWFudGl0eRgEIAEoBUgAiAEBEg4KBmltYWdlcxgFIAMoCRIqCgh2YXJpYW50cxgGIAMoCzIYLmJpdHNuYXAudjEuVmFyaWFudElucHV0QhUKE19hdmFpbGFibGVfcXVhbnRpdHkiPQoVQ3JlYXRlUHJvZHVjdFJlc3BvbnNlEiQKB3Byb2R1Y3QYASABKAsyEy5iaXRzbmFwLnYxLlByb2R1Y3QisgIKFFVwZGF0ZVByb2R1Y3RSZXF1ZXN0EgoKAmlkGAEgASgJEhUKCHJldmlzaW9uGAIgASgFSACIAQESEQoEbmFtZRgDIAEoCUgBiAEBEiUKBXByaWNlGAQgASgLMhEuYml0c25hcC52MS5Nb25leUgCiAEBEikKBnN0YXR1cxgFIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIfChJhdmFpbGFibGVfcXVhbnRpdHkYBiABKAVIA4gBARIOCgZpbWFnZXMYByADKAkSKgoIdmFyaWFudHMYCCADKAsyGC5iaXRzbmFwLnYxLlZhcmlhbnRJbnB1dEILCglfcmV2aXNpb25CBwoFX25hbWVCCAoGX3ByaWNlQhUKE19hdmFpbGFibGVfcXVhbnRpdHkiPQoVVXBkYXRlUHJvZHVjdFJlc3BvbnNlEiQKB3Byb2R1Y3QYASABKAsyEy5iaXRzbmFwLnYxLlByb2R1Y3QqhwEKDVByb2R1Y3RTdGF0dXMSHgoaUFJPRFVDVF9TVEFUVVNfVU5TUEVDSUZJRUQQABIYChRQUk9EVUNUX1NUQVRVU19EUkFGVBABEh4KGlBST0RVQ1RfU1RBVFVTX1VOUFVCTElTSEVEEAISHAoYUFJPRFVDVF9TVEFUVVNfUFVCTElTSEVEEAMy3QIKD1Byb2R1Y3RzU2VydmljZRJRCgxMaXN0UHJvZHVjdHMSHy5iaXRzbmFwLnYxLkxpc3RQcm9kdWN0c1JlcXVlc3QaIC5iaXRzbmFwLnYxLkxpc3RQcm9kdWN0c1Jlc3BvbnNlEksKCkdldFByb2R1Y3QSHS5iaXRzbmFwLnYxLkdldFByb2R1Y3RSZXF1ZXN0Gh4uYml0c25hcC52MS5HZXRQcm9kdWN0UmVzcG9uc2USVAoNQ3JlYXRlUHJvZHVjdBIgLmJpdHNuYXAudjEuQ3JlYXRlUHJvZHVjdFJlcXVlc3QaIS5iaXRzbmFwLnYxLkNyZWF0ZVByb2R1Y3RSZXNwb25zZRJUCg1VcGRhdGVQcm9kdWN0EiAuYml0c25hcC52MS5VcGRhdGVQcm9kdWN0UmVxdWVzdBohLmJpdHNuYXAudjEuVXBkYXRlUHJvZHVjdFJlc3BvbnNlYgZwcm90bzM", [file_bitsnap_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("ChliaXRzbmFwL3YxL3Byb2R1Y3RzLnByb3RvEgpiaXRzbmFwLnYxIn0KB1ZhcmlhbnQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIgCgVwcmljZRgDIAEoCzIRLmJpdHNuYXAudjEuTW9uZXkSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQFCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSKNAwoHUHJvZHVjdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAIgBARIfChJhdmFpbGFibGVfcXVhbnRpdHkYBSABKAVIAYgBARIOCgZpbWFnZXMYBiADKAkSJQoIdmFyaWFudHMYByADKAsyEy5iaXRzbmFwLnYxLlZhcmlhbnQSEAoIcmV2aXNpb24YCCABKAUSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoKY2F0ZWdvcmllcxgLIAMoCzIXLmJpdHNuYXAudjEuQ2F0ZWdvcnlSZWZCCAoGX3ByaWNlQhUKE19hdmFpbGFibGVfcXVhbnRpdHkifAoTTGlzdFByb2R1Y3RzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkSDQoFbGltaXQYAiABKAUSDgoGY3Vyc29yGAMgASgJEhYKDmluY2x1ZGVfZHJhZnRzGAQgASgIEhAKCGNhdGVnb3J5GAUgASgJEgwKBHNvcnQYBiABKAkiUgoUTGlzdFByb2R1Y3RzUmVzcG9uc2USJQoIcHJvZHVjdHMYASADKAsyEy5iaXRzbmFwLnYxLlByb2R1Y3QSEwoLbmV4dF9jdXJzb3IYAiABKAkiHwoRR2V0UHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkiOgoSR2V0UHJvZHVjdFJlc3BvbnNlEiQKB3Byb2R1Y3QYASABKAsyEy5iaXRzbmFwLnYxLlByb2R1Y3QiggEKDFZhcmlhbnRJbnB1dBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiAKBXByaWNlGAMgASgLMhEuYml0c25hcC52MS5Nb25leRIfChJhdmFpbGFibGVfcXVhbnRpdHkYBCABKAVIAIgBAUIVChNfYXZhaWxhYmxlX3F1YW50aXR5IuUBChRDcmVhdGVQcm9kdWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJEiAKBXByaWNlGAIgASgLMhEuYml0c25hcC52MS5Nb25leRIpCgZzdGF0dXMYAyABKA4yGS5iaXRzbmFwLnYxLlByb2R1Y3RTdGF0dXMSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQESDgoGaW1hZ2VzGAUgAygJEioKCHZhcmlhbnRzGAYgAygLMhguYml0c25hcC52MS5WYXJpYW50SW5wdXRCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSI9ChVDcmVhdGVQcm9kdWN0UmVzcG9uc2USJAoHcHJvZHVjdBgBIAEoCzITLmJpdHNuYXAudjEuUHJvZHVjdCKyAgoUVXBkYXRlUHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkSFQoIcmV2aXNpb24YAiABKAVIAIgBARIRCgRuYW1lGAMgASgJSAGIAQESJQoFcHJpY2UYBCABKAsyES5iaXRzbmFwLnYxLk1vbmV5SAKIAQESKQoGc3RhdHVzGAUgASgOMhkuYml0c25hcC52MS5Qcm9kdWN0U3RhdHVzEh8KEmF2YWlsYWJsZV9xdWFudGl0eRgGIAEoBUgDiAEBEg4KBmltYWdlcxgHIAMoCRIqCgh2YXJpYW50cxgIIAMoCzIYLmJpdHNuYXAudjEuVmFyaWFudElucHV0QgsKCV9yZXZpc2lvbkIHCgVfbmFtZUIICgZfcHJpY2VCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSI9ChVVcGRhdGVQcm9kdWN0UmVzcG9uc2USJAoHcHJvZHVjdBgBIAEoCzITLmJpdHNuYXAudjEuUHJvZHVjdCqHAQoNUHJvZHVjdFN0YXR1cxIeChpQUk9EVUNUX1NUQVRVU19VTlNQRUNJRklFRBAAEhgKFFBST0RVQ1RfU1RBVFVTX0RSQUZUEAESHgoaUFJPRFVDVF9TVEFUVVNfVU5QVUJMSVNIRUQQAhIcChhQUk9EVUNUX1NUQVRVU19QVUJMSVNIRUQQAzLdAgoPUHJvZHVjdHNTZXJ2aWNlElEKDExpc3RQcm9kdWN0cxIfLmJpdHNuYXAudjEuTGlzdFByb2R1Y3RzUmVxdWVzdBogLmJpdHNuYXAudjEuTGlzdFByb2R1Y3RzUmVzcG9uc2USSwoKR2V0UHJvZHVjdBIdLmJpdHNuYXAudjEuR2V0UHJvZHVjdFJlcXVlc3QaHi5iaXRzbmFwLnYxLkdldFByb2R1Y3RSZXNwb25zZRJUCg1DcmVhdGVQcm9kdWN0EiAuYml0c25hcC52MS5DcmVhdGVQcm9kdWN0UmVxdWVzdBohLmJpdHNuYXAudjEuQ3JlYXRlUHJvZHVjdFJlc3BvbnNlElQKDVVwZGF0ZVByb2R1Y3QSIC5iaXRzbmFwLnYxLlVwZGF0ZVByb2R1Y3RSZXF1ZXN0GiEuYml0c25hcC52MS5VcGRhdGVQcm9kdWN0UmVzcG9uc2ViBnByb3RvMw", [file_bitsnap_v1_categories, file_bitsnap_v1_common, file_google_protobuf_timestamp]);
 
 /**
  * One purchasable option of a product (a size, a licence, a tier).
@@ -172,6 +174,14 @@ export type Product = Message<"bitsnap.v1.Product"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 10;
    */
   updatedAt?: Timestamp;
+
+  /**
+   * Categories the product belongs to, ordered by category position. Emitted as
+   * `[]` when the product is in no category.
+   *
+   * @generated from field: repeated bitsnap.v1.CategoryRef categories = 11;
+   */
+  categories: CategoryRef[];
 };
 
 /**
@@ -253,6 +263,14 @@ export type ProductJson = {
    * @generated from field: google.protobuf.Timestamp updated_at = 10;
    */
   updatedAt?: TimestampJson;
+
+  /**
+   * Categories the product belongs to, ordered by category position. Emitted as
+   * `[]` when the product is in no category.
+   *
+   * @generated from field: repeated bitsnap.v1.CategoryRef categories = 11;
+   */
+  categories?: CategoryRefJson[];
 };
 
 /**
@@ -295,6 +313,27 @@ export type ListProductsRequest = Message<"bitsnap.v1.ListProductsRequest"> & {
    * @generated from field: bool include_drafts = 4;
    */
   includeDrafts: boolean;
+
+  /**
+   * Filter by category slug or id (`cat_...`), or a comma-separated list of up
+   * to 10 slugs/ids (OR semantics). Empty returns all products. An unknown
+   * `cat_...` id returns 404 `category_not_found`; an unknown slug returns an
+   * empty page.
+   *
+   * @generated from field: string category = 5;
+   */
+  category: string;
+
+  /**
+   * Sort order: one of `manual`, `newest`, `updated`, `name_asc`, `name_desc`,
+   * `price_asc`, `price_desc`, `bestselling`.
+   * When empty/omitted, keeps the legacy `id DESC` order and `p:<id>` cursors.
+   * Sorted queries return opaque versioned cursors (`sc2:...`); passing a cursor
+   * whose sort or category filter differs from the request returns `invalid_cursor`.
+   *
+   * @generated from field: string sort = 6;
+   */
+  sort: string;
 };
 
 /**
@@ -330,6 +369,27 @@ export type ListProductsRequestJson = {
    * @generated from field: bool include_drafts = 4;
    */
   includeDrafts?: boolean;
+
+  /**
+   * Filter by category slug or id (`cat_...`), or a comma-separated list of up
+   * to 10 slugs/ids (OR semantics). Empty returns all products. An unknown
+   * `cat_...` id returns 404 `category_not_found`; an unknown slug returns an
+   * empty page.
+   *
+   * @generated from field: string category = 5;
+   */
+  category?: string;
+
+  /**
+   * Sort order: one of `manual`, `newest`, `updated`, `name_asc`, `name_desc`,
+   * `price_asc`, `price_desc`, `bestselling`.
+   * When empty/omitted, keeps the legacy `id DESC` order and `p:<id>` cursors.
+   * Sorted queries return opaque versioned cursors (`sc2:...`); passing a cursor
+   * whose sort or category filter differs from the request returns `invalid_cursor`.
+   *
+   * @generated from field: string sort = 6;
+   */
+  sort?: string;
 };
 
 /**

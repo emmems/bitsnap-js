@@ -1,0 +1,527 @@
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const { BitsnapBackend, BitsnapApiError } = require("../dist/backend.js");
+const { createBitsnapClient } = require("../dist/client.js");
+const { BitsnapModels } = require("../dist/models.js");
+
+// Note: `API_KEY` is module-level state in dist/backend.js with no reset API,
+// so keyless `BitsnapBackend` tests run BEFORE `BitsnapBackend.setApiKey(...)`.
+
+function productItem(overrides = {}) {
+  return {
+    id: "prodv2_1",
+    name: "Ebook",
+    price: 4900,
+    currency: "PLN",
+    image_url: "https://cdn.example/ebook.png",
+    images: ["https://cdn.example/ebook.png"],
+    ...overrides,
+  };
+}
+
+function card(overrides = {}) {
+  return {
+    id: "prodv2_1",
+    uniqueSlug: "ebook",
+    name: "Ebook",
+    shortDescription: "Guide",
+    image: { url: "https://cdn.example/ebook.png", thumbnailUrl: null },
+    price: 4900,
+    currency: "PLN",
+    cartItemId: "prodv2_1",
+    ...overrides,
+  };
+}
+
+function apiProduct(overrides = {}) {
+  return {
+    id: "prodv2_1",
+    name: "Ebook",
+    status: "PRODUCT_STATUS_PUBLISHED",
+    price: { amount: 4900, currency: "PLN" },
+    images: ["https://cdn.example/ebook.png"],
+    variants: [],
+    revision: 1,
+    ...overrides,
+  };
+}
+
+const json = (body, init = {}) =>
+  new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+
+async function withFetch(handlers, run) {
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      const call = {
+        url,
+        method: init?.method ?? "GET",
+        headers: new Headers(init?.headers),
+        body: init?.body === undefined ? undefined : JSON.parse(init.body),
+      };
+      calls.push(call);
+      for (const [match, respond] of handlers) {
+        if (url.includes(match)) return respond(call, calls.length);
+      }
+      throw new Error("unexpected request " + url);
+    };
+    return await run(calls);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+const publicHandlers = (cards, items, totalCount = cards.length) => [
+  ["/public-commerce/product-list", () => json({ items: cards, totalCount })],
+  ["/public-commerce/products?", () => json({ success: true, result: items })],
+];
+
+// ---- Public REST: query building ------------------------------------------
+
+test("getProducts with no new options sends only limit and offset (backward compatible)", async () => {
+  await withFetch(publicHandlers([card()], [productItem()]), async (calls) => {
+    await BitsnapBackend.getProducts("project-1", 10, 0);
+    await BitsnapBackend.getProducts("project-1", 10, 0, undefined, {
+      groupVariants: true,
+    });
+    await BitsnapBackend.getProducts("project-1", 10, 0, undefined, {
+      category: [],
+      search: "   ",
+    });
+
+    const listCalls = calls.filter((c) => c.url.includes("product-list"));
+    assert.equal(listCalls.length, 3);
+    for (const call of listCalls) {
+      const params = new URL(call.url).searchParams;
+      assert.deepEqual([...params.keys()], ["limit", "offset"]);
+      assert.equal(params.get("limit"), "10");
+      assert.equal(params.get("offset"), "0");
+    }
+  });
+});
+
+test("getProducts builds category, sort and search query params across pages", async () => {
+  const cards = Array.from({ length: 55 }, (_, i) =>
+    card({ id: `prodv2_${i}`, cartItemId: `prodv2_${i}` })
+  );
+  const handlers = [
+    [
+      "/public-commerce/product-list",
+      (call) => {
+        const params = new URL(call.url).searchParams;
+        const offset = Number(params.get("offset"));
+        const limit = Number(params.get("limit"));
+        return json({ items: cards.slice(offset, offset + limit), totalCount: 55 });
+      },
+    ],
+    [
+      "/public-commerce/products?",
+      (call) => {
+        const ids = new URL(call.url).searchParams.get("ids").split(",");
+        return json({ success: true, result: ids.map((id) => productItem({ id })) });
+      },
+    ],
+  ];
+
+  await withFetch(handlers, async (calls) => {
+    await BitsnapBackend.getProducts("project-1", 55, 0, undefined, {
+      category: ["ebooks", " courses ", ""],
+      sort: "price_asc",
+      search: "  guide ",
+    });
+
+    const listCalls = calls.filter((c) => c.url.includes("product-list"));
+    assert.equal(listCalls.length, 2);
+    for (const call of listCalls) {
+      const params = new URL(call.url).searchParams;
+      assert.equal(params.get("category"), "ebooks,courses");
+      assert.equal(params.get("sort"), "price_asc");
+      assert.equal(params.get("search"), "guide");
+    }
+  });
+});
+
+test("getProducts accepts a single category string and surfaces 400 validation errors as BitsnapApiError", async () => {
+  await withFetch(publicHandlers([card()], [productItem()]), async (calls) => {
+    await BitsnapBackend.getProducts("project-1", 10, 0, undefined, {
+      category: "ebooks",
+      sort: "bestselling",
+    });
+    const params = new URL(calls[0].url).searchParams;
+    assert.equal(params.get("category"), "ebooks");
+    assert.equal(params.get("sort"), "bestselling");
+  });
+
+  for (const errorCode of ["too_many_categories", "invalid_category", "invalid_sort"]) {
+    await withFetch(
+      [["/public-commerce/product-list", () => json({ error: errorCode }, { status: 400 })]],
+      async () => {
+        await assert.rejects(
+          () => BitsnapBackend.getProducts("project-1", 10, 0, undefined, { category: "x" }),
+          (err) => {
+            assert.ok(err instanceof BitsnapApiError);
+            assert.equal(err.status, 400);
+            assert.equal(err.reason, errorCode);
+            assert.equal(err.code, errorCode.toUpperCase());
+            return true;
+          }
+        );
+      }
+    );
+  }
+});
+
+// ---- Public REST: categories parsing & hydration --------------------------
+
+test("getProducts and getProduct parse optional categories and stay compatible with older servers", async () => {
+  const cat = { id: "cat_1", slug: "ebooks", name: "Ebooks" };
+  const cat2 = { id: "cat_2", slug: "courses", name: "Courses" };
+
+  // 1. Hydrated product carries categories; ProductsResultResultSchema keeps them.
+  await withFetch(
+    publicHandlers(
+      [
+        card({ id: "prodv2_1", cartItemId: "prodv2_1", categories: [cat] }),
+        card({ id: "prodv2_2", cartItemId: "prodv2_2", categories: [cat2] }),
+        card({ id: "prodv2_3", cartItemId: "prodv2_3", categories: [cat] }),
+      ],
+      [
+        productItem({ id: "prodv2_1", categories: [cat, cat2] }),
+        // Hydrated product without categories inherits card categories.
+        productItem({ id: "prodv2_2" }),
+        // prodv2_3 missing from details -> card fallback keeps card categories.
+      ]
+    ),
+    async () => {
+      const raw = await BitsnapBackend.getProducts("project-1", 10, 0);
+      const parsed = BitsnapModels.ProductsResultResultSchema.parse(raw);
+      assert.deepEqual(parsed.data.result[0].categories, [cat, cat2]);
+      assert.deepEqual(parsed.data.result[1].categories, [cat2]);
+      assert.deepEqual(parsed.data.result[2].categories, [cat]);
+    }
+  );
+
+  // 2. Older server omitting categories everywhere still parses cleanly.
+  await withFetch(publicHandlers([card()], [productItem()]), async () => {
+    const raw = await BitsnapBackend.getProducts("project-1", 10, 0);
+    const parsed = BitsnapModels.ProductsResultResultSchema.parse(raw);
+    assert.equal(parsed.data.result[0].categories, undefined);
+  });
+
+  // 3. getProduct preserves optional categories.
+  await withFetch(
+    [["/public-commerce/products?", () => json({ success: true, result: [productItem({ categories: [cat] })] })]],
+    async () => {
+      const res = await BitsnapBackend.getProduct("project-1", "prodv2_1");
+      assert.deepEqual(res.data.result.categories, [cat]);
+    }
+  );
+});
+
+// ---- Public REST: getCategories -------------------------------------------
+
+test("getCategories fetches public-commerce/categories without Authorization and parses items", async () => {
+  const payload = {
+    items: [
+      {
+        id: "cat_1",
+        slug: "ebooks",
+        name: "Ebooks",
+        description: "Digital books",
+        defaultSort: "manual",
+        productCount: 4,
+      },
+      {
+        id: "cat_2",
+        slug: "merch",
+        name: "Merch",
+        description: null,
+        defaultSort: "future_sort_key",
+        productCount: 0,
+      },
+    ],
+  };
+
+  await withFetch([["/public-commerce/categories", () => json(payload)]], async (calls) => {
+    const result = await BitsnapBackend.getCategories("project-1", {
+      headers: { "X-Custom": "yes" },
+    });
+
+    assert.equal(calls.length, 1);
+    assert.equal(
+      calls[0].url,
+      "https://bitsnap.pl/api/integrations/project-1/public-commerce/categories"
+    );
+    assert.equal(calls[0].method, "GET");
+    assert.equal(calls[0].headers.get("authorization"), null);
+    assert.equal(calls[0].headers.get("x-custom"), "yes");
+    assert.ok(calls[0].headers.get("x-bitsnap-client"));
+    assert.deepEqual(result, payload);
+  });
+
+  // 429 rate-limit response propagates Retry-After onto BitsnapApiError.
+  await withFetch(
+    [
+      [
+        "/public-commerce/categories",
+        () => new Response(null, { status: 429, headers: { "Retry-After": "10" } }),
+      ],
+    ],
+    async () => {
+      await assert.rejects(
+        () => BitsnapBackend.getCategories("project-1"),
+        (err) => err instanceof BitsnapApiError && err.status === 429 && err.retryAfter === 10
+      );
+    }
+  );
+});
+
+// ---- Backend with includeDrafts (API v1 bridge) ---------------------------
+
+test("getProducts with includeDrafts forwards category/sort/search and maps categories", async () => {
+  await BitsnapBackend.setApiKey("bs_test_key");
+
+  // 1. Old caller without category/sort/search sends the exact same body.
+  await withFetch(
+    [
+      [
+        "ProductsService/ListProducts",
+        () => json({ products: [apiProduct()], nextCursor: "" }),
+      ],
+    ],
+    async (calls) => {
+      const res = await BitsnapBackend.getProducts("project-1", 10, 0, undefined, {
+        includeDrafts: true,
+      });
+      assert.deepEqual(calls[0].body, { includeDrafts: true, limit: 10 });
+      assert.equal(res.data.result[0].categories, undefined);
+    }
+  );
+
+  // 2. With category/sort/search across multiple cursor pages + mapped categories.
+  const cat = { id: "cat_1", slug: "ebooks", name: "Ebooks" };
+  let pageNum = 0;
+  await withFetch(
+    [
+      [
+        "ProductsService/ListProducts",
+        () => {
+          pageNum += 1;
+          if (pageNum === 1) {
+            return json({
+              products: Array.from({ length: 100 }, (_, i) =>
+                apiProduct({ id: `prodv2_${i}`, categories: [cat] })
+              ),
+              nextCursor: "sc2:page2",
+            });
+          }
+          return json({
+            products: [apiProduct({ id: "prodv2_100", categories: [] })],
+            nextCursor: "",
+          });
+        },
+      ],
+    ],
+    async (calls) => {
+      const res = await BitsnapBackend.getProducts("project-1", 10, 95, undefined, {
+        includeDrafts: true,
+        category: ["ebooks", "cat_2"],
+        sort: "bestselling",
+        search: "guide",
+      });
+
+      assert.equal(calls.length, 2);
+      assert.deepEqual(calls[0].body, {
+        includeDrafts: true,
+        limit: 100,
+        category: "ebooks,cat_2",
+        sort: "bestselling",
+        search: "guide",
+      });
+      assert.deepEqual(calls[1].body, {
+        includeDrafts: true,
+        limit: 5,
+        cursor: "sc2:page2",
+        category: "ebooks,cat_2",
+        sort: "bestselling",
+        search: "guide",
+      });
+      assert.equal(res.data.result.length, 6);
+      assert.deepEqual(res.data.result[0].categories, [cat]);
+      assert.deepEqual(res.data.result[5].categories, []);
+    }
+  );
+});
+
+// ---- API v1 client: client.categories.* and client.products.list ----------
+
+function makeClientRecorder(respond) {
+  const calls = [];
+  const fetch = async (url, init) => {
+    calls.push({
+      url: String(url),
+      method: init.method,
+      headers: new Headers(init.headers),
+      body: init.body === undefined ? undefined : JSON.parse(init.body),
+    });
+    return respond(calls[calls.length - 1], calls.length - 1);
+  };
+  return { calls, fetch };
+}
+
+test("API v1 client.categories calls CategoriesService RPCs with proper auth and Idempotency-Key", async () => {
+  const category = {
+    id: "cat_1",
+    name: "Ebooks",
+    slug: "ebooks",
+    description: "Digital books",
+    position: 0,
+    visibleOnStorefront: true,
+    defaultSort: "newest",
+    productCount: 3,
+    createdAt: "2026-12-01T10:00:00Z",
+    updatedAt: "2026-12-01T10:00:00Z",
+  };
+  const categoryRef = { id: "cat_1", slug: "ebooks", name: "Ebooks" };
+
+  const { calls, fetch } = makeClientRecorder((call) => {
+    const rpc = call.url.split("/").pop();
+    if (rpc === "ListCategories") return json({ categories: [category] });
+    if (rpc === "CreateCategory") return json({ category });
+    if (rpc === "UpdateCategory") return json({ category: { ...category, name: "Books" } });
+    if (rpc === "DeleteCategory") return json({});
+    if (rpc === "SetProductCategories") return json({ categories: [categoryRef] });
+    throw new Error("unexpected rpc " + rpc);
+  });
+
+  const client = createBitsnapClient({
+    apiKey: "bs_test_abc",
+    host: "https://example.test",
+    fetch,
+  });
+
+  const listedAll = await client.categories.list();
+  const listedVisible = await client.categories.list({ visibleOnly: true });
+  const created = await client.categories.create(
+    { name: "Ebooks", description: "Digital books", defaultSort: "newest" },
+    { idempotencyKey: "cat-create-1" }
+  );
+  const updated = await client.categories.update({
+    id: "cat_1",
+    name: "Books",
+    visibleOnStorefront: false,
+    defaultSort: "price_asc",
+  });
+  const deleted = await client.categories.delete(
+    { id: "cat_1" },
+    { idempotencyKey: "cat-del-1" }
+  );
+  const assigned = await client.categories.setProductCategories(
+    { productId: "prodv2_1", categoryIds: ["cat_1"] },
+    { idempotencyKey: "cat-set-1" }
+  );
+
+  assert.deepEqual(listedAll, { categories: [category] });
+  assert.deepEqual(listedVisible, { categories: [category] });
+  assert.equal(created.category.id, "cat_1");
+  assert.equal(updated.category.name, "Books");
+  assert.deepEqual(deleted, {});
+  assert.deepEqual(assigned, { categories: [categoryRef] });
+
+  assert.equal(calls.length, 6);
+  assert.equal(calls[0].url, "https://example.test/api/v1/bitsnap.v1.CategoriesService/ListCategories");
+  assert.deepEqual(calls[0].body, {});
+  assert.equal(calls[0].headers.has("idempotency-key"), false);
+
+  assert.equal(calls[1].url, "https://example.test/api/v1/bitsnap.v1.CategoriesService/ListCategories");
+  assert.deepEqual(calls[1].body, { visibleOnly: true });
+  assert.equal(calls[1].headers.has("idempotency-key"), false);
+
+  assert.equal(calls[2].url, "https://example.test/api/v1/bitsnap.v1.CategoriesService/CreateCategory");
+  assert.deepEqual(calls[2].body, {
+    name: "Ebooks",
+    description: "Digital books",
+    defaultSort: "newest",
+  });
+  assert.equal(calls[2].headers.get("idempotency-key"), "cat-create-1");
+
+  assert.equal(calls[3].url, "https://example.test/api/v1/bitsnap.v1.CategoriesService/UpdateCategory");
+  assert.deepEqual(calls[3].body, {
+    id: "cat_1",
+    name: "Books",
+    visibleOnStorefront: false,
+    defaultSort: "price_asc",
+  });
+  assert.ok(calls[3].headers.get("idempotency-key"));
+
+  assert.equal(calls[4].url, "https://example.test/api/v1/bitsnap.v1.CategoriesService/DeleteCategory");
+  assert.deepEqual(calls[4].body, { id: "cat_1" });
+  assert.equal(calls[4].headers.get("idempotency-key"), "cat-del-1");
+
+  assert.equal(
+    calls[5].url,
+    "https://example.test/api/v1/bitsnap.v1.CategoriesService/SetProductCategories"
+  );
+  assert.deepEqual(calls[5].body, { productId: "prodv2_1", categoryIds: ["cat_1"] });
+  assert.equal(calls[5].headers.get("idempotency-key"), "cat-set-1");
+});
+
+test("API v1 client.products.list sends category and sort only when provided", async () => {
+  const catRef = { id: "cat_1", slug: "ebooks", name: "Ebooks" };
+  const { calls, fetch } = makeClientRecorder(() =>
+    json({ products: [apiProduct({ categories: [catRef] })], nextCursor: "" })
+  );
+  const client = createBitsnapClient({ apiKey: "bs_test_abc", fetch });
+
+  await client.products.list({ limit: 10 });
+  const filtered = await client.products.list({
+    limit: 10,
+    category: "ebooks,cat_2",
+    sort: "price_desc",
+  });
+
+  assert.deepEqual(calls[0].body, { limit: 10 });
+  assert.deepEqual(calls[1].body, {
+    limit: 10,
+    category: "ebooks,cat_2",
+    sort: "price_desc",
+  });
+  assert.deepEqual(filtered.products[0].categories, [catRef]);
+});
+
+test("API v1 category error reasons map to BitsnapApiError", async () => {
+  const { fetch } = makeClientRecorder(() =>
+    json(
+      {
+        code: "not_found",
+        message: "[category_not_found] No category with this id in this project.",
+        details: [
+          {
+            type: "bitsnap.v1.ErrorInfo",
+            debug: { reason: "category_not_found", metadata: { id: "cat_missing" } },
+          },
+        ],
+      },
+      { status: 404, headers: { "Content-Type": "application/json", "X-Request-ID": "req-cat-1" } }
+    )
+  );
+  const client = createBitsnapClient({ apiKey: "bs_test_abc", fetch });
+
+  await assert.rejects(
+    () => client.categories.delete({ id: "cat_missing" }),
+    (err) => {
+      assert.ok(err instanceof BitsnapApiError);
+      assert.equal(err.status, 404);
+      assert.equal(err.reason, "category_not_found");
+      assert.deepEqual(err.metadata, { id: "cat_missing" });
+      assert.equal(err.requestId, "req-cat-1");
+      return true;
+    }
+  );
+});
