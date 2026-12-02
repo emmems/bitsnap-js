@@ -55,7 +55,8 @@ async function publicGet(
     throw BitsnapApiError.fromResponse(
       response.status,
       parsed,
-      response.headers.get("x-request-id") ?? undefined
+      response.headers.get("x-request-id") ?? undefined,
+      response.headers
     );
   }
   return parsed;
@@ -77,10 +78,71 @@ const publicListSchema = zod.object({
       price: zod.number(),
       currency: zod.string(),
       cartItemId: zod.string().optional(),
+      categories: zod.array(BitsnapModels.CategoryRefSchema).optional(),
     })
   ),
   totalCount: zod.number(),
 });
+
+export type ProductSortKey = BitsnapModels.ProductSortKey;
+export type CategoryRef = BitsnapModels.CategoryRef;
+export type PublicCategory = BitsnapModels.PublicCategory;
+export type PublicCategoryList = BitsnapModels.PublicCategoryList;
+
+type GetProductsOptionsShape = {
+  /** No effect: the public list has one row per product. Kept for compatibility. */
+  groupVariants?: boolean;
+  includeDrafts?: boolean;
+  /**
+   * Filter by category slug (or `cat_…` id with `includeDrafts: true`),
+   * or a list of up to 10 categories (OR semantics).
+   */
+  category?: string | readonly string[];
+  /** Product sort order. Omitted uses the category or shop default. */
+  sort?: ProductSortKey;
+  /** Case-insensitive product name search. */
+  search?: string;
+};
+export type GetProductsOptions = GetProductsOptionsShape;
+
+type ProductListFilters = {
+  category?: string;
+  sort?: ProductSortKey;
+  search?: string;
+};
+
+function normalizeCategoryOption(
+  category: string | readonly string[] | undefined
+): string | undefined {
+  if (category == null) return undefined;
+  if (typeof category === "string") {
+    const trimmed = category.trim();
+    return trimmed === "" ? undefined : trimmed;
+  }
+  const parts = category
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+  return parts.length > 0 ? parts.join(",") : undefined;
+}
+
+function normalizeProductListFilters(
+  opts?: Pick<GetProductsOptions, "category" | "sort" | "search">
+): ProductListFilters {
+  const category = normalizeCategoryOption(opts?.category);
+  const sortTrimmed = opts?.sort?.trim();
+  const sort =
+    sortTrimmed != null && sortTrimmed !== ""
+      ? (sortTrimmed as ProductSortKey)
+      : undefined;
+  const searchTrimmed = opts?.search?.trim();
+  const search =
+    searchTrimmed != null && searchTrimmed !== "" ? searchTrimmed : undefined;
+  return {
+    ...(category !== undefined ? { category } : {}),
+    ...(sort !== undefined ? { sort } : {}),
+    ...(search !== undefined ? { search } : {}),
+  };
+}
 
 /** Public product details by id, as the storefront sees them (no API key). */
 async function fetchPublicProducts(
@@ -126,6 +188,27 @@ export async function getProduct(
   }
 }
 
+/**
+ * Fetches storefront-visible categories of a project ordered by position
+ * (public storefront endpoint, no API key required).
+ */
+export async function getCategories(
+  projectID: string,
+  requestInit?: RequestInit
+): Promise<PublicCategoryList> {
+  try {
+    return BitsnapModels.PublicCategoryListSchema.parse(
+      await publicGet(
+        `/api/integrations/${encodeURIComponent(projectID)}/public-commerce/categories`,
+        requestInit
+      )
+    );
+  } catch (error) {
+    console.error("Error fetching categories:", error);
+    throw error;
+  }
+}
+
 /** The storefront page size limit of `public-commerce/product-list`. */
 const PUBLIC_LIST_PAGE_SIZE = 48;
 
@@ -133,19 +216,24 @@ async function getPublicProducts(
   projectID: string,
   limit: number,
   offset: number,
-  requestInit?: RequestInit
+  requestInit?: RequestInit,
+  filters: ProductListFilters = {}
 ): Promise<BitsnapModels.Data> {
   const listed: zod.infer<typeof publicListSchema>["items"] = [];
   let totalCount = 0;
   let next = offset;
   while (listed.length < limit) {
+    const params = new URLSearchParams({
+      limit: String(Math.min(PUBLIC_LIST_PAGE_SIZE, limit - listed.length)),
+      offset: String(next),
+    });
+    if (filters.category !== undefined) params.set("category", filters.category);
+    if (filters.sort !== undefined) params.set("sort", filters.sort);
+    if (filters.search !== undefined) params.set("search", filters.search);
     const page = publicListSchema.parse(
       await publicGet(
         `/api/integrations/${encodeURIComponent(projectID)}/public-commerce/product-list?` +
-          new URLSearchParams({
-            limit: String(Math.min(PUBLIC_LIST_PAGE_SIZE, limit - listed.length)),
-            offset: String(next),
-          }).toString(),
+          params.toString(),
         requestInit
       )
     );
@@ -171,7 +259,12 @@ async function getPublicProducts(
     const match =
       details.find((d) => d.id === (card.cartItemId ?? card.id)) ??
       details.find((d) => d.id === card.id || d.id.startsWith(card.id + "_"));
-    if (match) return match;
+    if (match) {
+      if (match.categories == null && card.categories != null) {
+        return { ...match, categories: card.categories };
+      }
+      return match;
+    }
     return {
       id: card.id,
       name: card.name,
@@ -181,6 +274,7 @@ async function getPublicProducts(
       image_url: card.image?.url ?? "",
       images: card.image ? [card.image.url] : [],
       isPublished: true,
+      ...(card.categories != null ? { categories: card.categories } : {}),
     };
   });
   return { success: true, result, totalCount };
@@ -206,13 +300,23 @@ function itemFromApiProduct(product: ApiV1.Product): BitsnapModels.Item {
       images: [],
       availableQuantity: variant.availableQuantity,
     })),
+    ...(product.categories != null
+      ? {
+          categories: product.categories.map(({ id, slug, name }) => ({
+            id,
+            slug,
+            name,
+          })),
+        }
+      : {}),
   };
 }
 
 async function getProductsWithDrafts(
   limit: number,
   offset: number,
-  requestInit?: RequestInit
+  requestInit?: RequestInit,
+  filters: ProductListFilters = {}
 ): Promise<BitsnapModels.Data> {
   const client = apiClient(requestInit);
   const wanted = offset + limit;
@@ -224,6 +328,9 @@ async function getProductsWithDrafts(
         includeDrafts: true,
         limit: Math.min(100, wanted - products.length),
         ...(cursor === "" ? {} : { cursor }),
+        ...(filters.category !== undefined ? { category: filters.category } : {}),
+        ...(filters.sort !== undefined ? { sort: filters.sort } : {}),
+        ...(filters.search !== undefined ? { search: filters.search } : {}),
       },
       { signal: requestInit?.signal ?? undefined }
     );
@@ -246,13 +353,10 @@ export async function getProducts(
   limit: number,
   offset: number,
   requestInit?: RequestInit,
-  opts?: {
-    /** No effect: the public list has one row per product. Kept for compatibility. */
-    groupVariants?: boolean;
-    includeDrafts?: boolean;
-  }
+  opts?: GetProductsOptions
 ) {
   const includeDrafts = opts?.includeDrafts === true;
+  const filters = normalizeProductListFilters(opts);
 
   if (includeDrafts && (API_KEY == null || API_KEY == "")) {
     throw new Error(
@@ -264,8 +368,8 @@ export async function getProducts(
   try {
     return {
       data: includeDrafts
-        ? await getProductsWithDrafts(limit, offset, requestInit)
-        : await getPublicProducts(projectID, limit, offset, requestInit),
+        ? await getProductsWithDrafts(limit, offset, requestInit, filters)
+        : await getPublicProducts(projectID, limit, offset, requestInit, filters),
     };
   } catch (error) {
     console.error("Error fetching products:", error);
@@ -694,6 +798,7 @@ export const BitsnapBackend = {
   setApiKey,
   getProduct,
   getProducts,
+  getCategories,
   sendNotification,
   notifyProductAvailability,
   getManagedProduct,
@@ -705,6 +810,11 @@ export const BitsnapBackend = {
 };
 
 export namespace BitsnapBackend {
+  export type GetProductsOptions = GetProductsOptionsShape;
+  export type ProductSortKey = BitsnapModels.ProductSortKey;
+  export type CategoryRef = BitsnapModels.CategoryRef;
+  export type PublicCategory = BitsnapModels.PublicCategory;
+  export type PublicCategoryList = BitsnapModels.PublicCategoryList;
   export type NotificationRequest = zod.infer<typeof notificationRequestSchema>;
   export type ManagedProduct = zod.infer<typeof managedProductSchema>;
   export type ManagedProductVariant = zod.infer<typeof managedVariantSchema>;

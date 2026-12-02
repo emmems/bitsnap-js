@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file bitsnap/v1/common.proto.
  */
 export const file_bitsnap_v1_common: GenFile = /*@__PURE__*/
-  fileDesc("ChdiaXRzbmFwL3YxL2NvbW1vbi5wcm90bxIKYml0c25hcC52MSIpCgVNb25leRIOCgZhbW91bnQYASABKAUSEAoIY3VycmVuY3kYAiABKAkigwEKCUVycm9ySW5mbxIOCgZyZWFzb24YASABKAkSNQoIbWV0YWRhdGEYAiADKAsyIy5iaXRzbmFwLnYxLkVycm9ySW5mby5NZXRhZGF0YUVudHJ5Gi8KDU1ldGFkYXRhRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASpWCgtFbnZpcm9ubWVudBIbChdFTlZJUk9OTUVOVF9VTlNQRUNJRklFRBAAEhQKEEVOVklST05NRU5UX1RFU1QQARIUChBFTlZJUk9OTUVOVF9MSVZFEAJiBnByb3RvMw");
+  fileDesc("ChdiaXRzbmFwL3YxL2NvbW1vbi5wcm90bxIKYml0c25hcC52MSIpCgVNb25leRIOCgZhbW91bnQYASABKAUSEAoIY3VycmVuY3kYAiABKAkigwEKCUVycm9ySW5mbxIOCgZyZWFzb24YASABKAkSNQoIbWV0YWRhdGEYAiADKAsyIy5iaXRzbmFwLnYxLkVycm9ySW5mby5NZXRhZGF0YUVudHJ5Gi8KDU1ldGFkYXRhRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIpCgpPbkJlaGFsZk9mEg0KBWVtYWlsGAEgASgJEgwKBG5hbWUYAiABKAkqVgoLRW52aXJvbm1lbnQSGwoXRU5WSVJPTk1FTlRfVU5TUEVDSUZJRUQQABIUChBFTlZJUk9OTUVOVF9URVNUEAESFAoQRU5WSVJPTk1FTlRfTElWRRACYgZwcm90bzM");
 
 /**
  * An amount of money.
@@ -115,6 +115,51 @@ export type ErrorInfoJson = {
  */
 export const ErrorInfoSchema: GenMessage<ErrorInfo, {jsonType: ErrorInfoJson}> = /*@__PURE__*/
   messageDesc(file_bitsnap_v1_common, 1);
+
+/**
+ * The person an external panel acts for. A call that carries it is a call of that person: Bitsnap resolves their role from
+ * the project's own lists and scopes the call to it. Needs the key scope `leads:on_behalf` and the project setting
+ * "external panel" (PanelService). e-mail is compared lower-cased and trimmed; name is shown in the lead history.
+ *
+ * @generated from message bitsnap.v1.OnBehalfOf
+ */
+export type OnBehalfOf = Message<"bitsnap.v1.OnBehalfOf"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+};
+
+/**
+ * The person an external panel acts for. A call that carries it is a call of that person: Bitsnap resolves their role from
+ * the project's own lists and scopes the call to it. Needs the key scope `leads:on_behalf` and the project setting
+ * "external panel" (PanelService). e-mail is compared lower-cased and trimmed; name is shown in the lead history.
+ *
+ * @generated from message bitsnap.v1.OnBehalfOf
+ */
+export type OnBehalfOfJson = {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email?: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name?: string;
+};
+
+/**
+ * Describes the message bitsnap.v1.OnBehalfOf.
+ * Use `create(OnBehalfOfSchema)` to create a new message.
+ */
+export const OnBehalfOfSchema: GenMessage<OnBehalfOf, {jsonType: OnBehalfOfJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_common, 2);
 
 /**
  * The environment a credential acts in.

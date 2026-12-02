@@ -124,7 +124,7 @@ export class BitsnapApiError extends Error {
   ): BitsnapApiError {
     const parsed =
       body != null && typeof body === "object"
-        ? (body as { code?: unknown; message?: unknown; details?: unknown })
+        ? (body as { code?: unknown; error?: unknown; message?: unknown; details?: unknown })
         : {};
     const message = typeof parsed.message === "string" ? parsed.message : undefined;
     let reason = message ? /^\[([a-z_]+)\]/.exec(message)?.[1] : undefined;
@@ -141,6 +141,13 @@ export class BitsnapApiError extends Error {
           break;
         }
       }
+    }
+    if (
+      reason == null &&
+      typeof parsed.error === "string" &&
+      /^[a-z][a-z0-9_]*$/.test(parsed.error)
+    ) {
+      reason = parsed.error;
     }
     return new BitsnapApiError({
       status,

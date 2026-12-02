@@ -166,13 +166,46 @@ export function createBitsnapClient(options: BitsnapClientOptions) {
     },
 
     products: {
-      /** Products of the project, newest first. Scope `products:read`. */
+      /** Products of the project, newest first (or by `sort`). Scope `products:read`. */
       list: read<T.ListProductsRequest, T.ListProductsResponse>("ProductsService", "ListProducts"),
       get: (id: string, opts?: RequestOptions) =>
         call<T.GetProductResponse>("ProductsService", "GetProduct", { id }, false, opts),
       /** Scope `products:write` and the key's write switch. Idempotent with `Idempotency-Key`. */
       create: write<T.CreateProductRequest, T.CreateProductResponse>("ProductsService", "CreateProduct"),
       update: write<T.UpdateProductRequest, T.UpdateProductResponse>("ProductsService", "UpdateProduct"),
+    },
+
+    /**
+     * Product categories and product-to-category assignments. Reads need
+     * `products:read`; writes need `products:write` and the key's write switch.
+     * Shared by test and live mode, like products.
+     */
+    categories: {
+      /** Active categories of the project, ordered by `position` ascending. Scope `products:read`. */
+      list: read<T.ListCategoriesRequest, T.ListCategoriesResponse>(
+        "CategoriesService",
+        "ListCategories",
+      ),
+      /** Creates a category at the end of the project's list. Scope `products:write`. Honours `Idempotency-Key`. */
+      create: write<T.CreateCategoryRequest, T.CreateCategoryResponse>(
+        "CategoriesService",
+        "CreateCategory",
+      ),
+      /** Changes fields of a category; omitted fields stay as they are. Slug stays stable. */
+      update: write<T.UpdateCategoryRequest, T.UpdateCategoryResponse>(
+        "CategoriesService",
+        "UpdateCategory",
+      ),
+      /** Soft-deletes a category and unlinks its products (products are never deleted). */
+      delete: write<T.DeleteCategoryRequest, T.DeleteCategoryResponse>(
+        "CategoriesService",
+        "DeleteCategory",
+      ),
+      /** Replaces the full set of categories assigned to one product (at most 20). */
+      setProductCategories: write<
+        T.SetProductCategoriesRequest,
+        T.SetProductCategoriesResponse
+      >("CategoriesService", "SetProductCategories"),
     },
 
     orders: {
