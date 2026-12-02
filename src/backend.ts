@@ -79,7 +79,8 @@ const publicListSchema = zod.object({
       currency: zod.string(),
       cartItemId: zod.string().optional(),
       categories: zod.array(BitsnapModels.CategoryRefSchema).optional(),
-      compareAtPrice: zod.number().nullable().optional(),
+      // A malformed value must not break the whole product list either.
+      compareAtPrice: zod.number().nullable().optional().catch(undefined),
       // A malformed badge list must not break the whole product list.
       badges: zod.array(BitsnapModels.ResolvedBadgeSchema).optional().catch(undefined),
     })
@@ -185,9 +186,9 @@ export async function getProduct(
       data: {
         success: true,
         message: undefined as string | undefined,
-        // A details-side `sale` badge follows the same pairing rule: it stays
-        // only next to a compareAtPrice of the same item.
-        result: withPairedBadges(product) as BitsnapModels.Item | undefined,
+        // Badges and compareAtPrice come only from the list card
+        // (`getProducts`); a single product never carries them.
+        result: withoutListFields(product) as BitsnapModels.Item | undefined,
       },
     };
   } catch (error) {
@@ -238,12 +239,10 @@ function cardBadges(
   return kept.length > 0 ? kept : undefined;
 }
 
-/** An item of the details endpoint with its own badges checked for pairing. */
-function withPairedBadges(item: BitsnapModels.Item): BitsnapModels.Item {
-  if (item.badges === undefined) return item;
-  const { badges: _badges, ...rest } = item;
-  const badges = cardBadges(item.badges, item.compareAtPrice !== undefined);
-  return badges !== undefined ? { ...rest, badges } : rest;
+/** An item of the details endpoint without the fields only the list card sets. */
+function withoutListFields(item: BitsnapModels.Item): BitsnapModels.Item {
+  const { badges: _badges, compareAtPrice: _compareAtPrice, ...rest } = item;
+  return rest;
 }
 
 async function getPublicProducts(
@@ -299,6 +298,9 @@ async function getPublicProducts(
       // matched item keeps the price of its first variant: the pair
       // (price, compareAtPrice) is only valid when both prices agree.
       const { badges: _detailBadges, compareAtPrice: _detailCompareAt, ...matchRest } = match;
+      // Values, not variants, are compared: another variant at the same price
+      // and currency would get the cheapest variant's 30-day low, which is
+      // still a correct reference for that price.
       const samePrice = match.price === card.price && match.currency === card.currency;
       const compareAtPrice = samePrice ? (card.compareAtPrice ?? undefined) : undefined;
       // A `sale` badge is only valid next to its reference price.

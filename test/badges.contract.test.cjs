@@ -133,6 +133,18 @@ test("malformed badges do not break the product list", async () => {
   );
 });
 
+test("a malformed card compareAtPrice does not break the product list and drops sale", async () => {
+  await withFetch(
+    publicHandlers([card({ compareAtPrice: "abc", badges: [sale] })], [productItem()]),
+    async () => {
+      const { data: { result } } = await BitsnapBackend.getProducts("project-1", 10, 0);
+      assert.equal(result.length, 1);
+      assert.equal(result[0].compareAtPrice, undefined);
+      assert.equal(result[0].badges, undefined);
+    }
+  );
+});
+
 test("a sale badge without compareAtPrice is dropped, other badges stay", async () => {
   await withFetch(
     publicHandlers([card({ badges: [sale, isNew] })], [productItem()]),
@@ -218,7 +230,7 @@ test("the unmatched fallback item copies compareAtPrice (its price is the card's
   );
 });
 
-test("details-side null compareAtPrice and malformed badges do not throw; sale without compareAtPrice is dropped", async () => {
+test("details-side null compareAtPrice and malformed badges do not throw; getProduct never carries badges or compareAtPrice", async () => {
   await withFetch(
     [["/public-commerce/products?", () => json({ success: true, result: [
       productItem({ compareAtPrice: null, badges: [{ key: 1 }] }),
@@ -235,7 +247,8 @@ test("details-side null compareAtPrice and malformed badges do not throw; sale w
     ] })]],
     async () => {
       const res = await BitsnapBackend.getProduct("project-1", "prodv2_1");
-      assert.deepEqual(res.data.result.badges, [isNew]);
+      assert.equal(res.data.result.badges, undefined);
+      assert.equal(res.data.result.compareAtPrice, undefined);
     }
   );
 });

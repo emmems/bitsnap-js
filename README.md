@@ -301,8 +301,10 @@ A `sale` badge shows a percentage (`-25%`, rounded down). That percentage is
 measured from the lowest price of the 30 days before the discount, which is
 `compareAtPrice` (minor units, like `price`; it pairs with the item's `price`).
 The SDK sets `compareAtPrice` and keeps `sale` only when the list card and the
-details show the same price; otherwise it leaves both out. An item with a `sale` badge always
-carries `compareAtPrice`.
+details show the same price; otherwise it leaves both out. A product missing from
+the details is built from the card alone: it keeps `compareAtPrice` (the prices pair)
+but never gets `sale`. An item with a `sale` badge always carries `compareAtPrice`.
+`getProduct` never sets `badges` or `compareAtPrice`.
 
 **Draw the `sale` badge only next to `compareAtPrice`, and show it with the
 caption** "Lowest price in the 30 days before the discount" (PL: "Najniższa cena z
