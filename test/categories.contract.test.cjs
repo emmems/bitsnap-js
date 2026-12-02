@@ -234,6 +234,8 @@ test("getCategories fetches public-commerce/categories without Authorization and
         slug: "ebooks",
         name: "Ebooks",
         description: "Digital books",
+        imageUrl: "https://cdn.example/ebooks.png",
+        descriptionHtml: "<p>Digital <strong>books</strong></p>",
         defaultSort: "manual",
         productCount: 4,
       },
@@ -242,6 +244,8 @@ test("getCategories fetches public-commerce/categories without Authorization and
         slug: "merch",
         name: "Merch",
         description: null,
+        imageUrl: null,
+        descriptionHtml: null,
         defaultSort: "future_sort_key",
         productCount: 0,
       },
@@ -280,6 +284,44 @@ test("getCategories fetches public-commerce/categories without Authorization and
       );
     }
   );
+});
+
+test("getCategories maps a missing imageUrl and descriptionHtml (older server) to null", async () => {
+  const olderServer = {
+    items: [
+      {
+        id: "cat_1",
+        slug: "ebooks",
+        name: "Ebooks",
+        description: "Digital books",
+        defaultSort: "manual",
+        productCount: 4,
+      },
+    ],
+  };
+
+  await withFetch([["/public-commerce/categories", () => json(olderServer)]], async () => {
+    const result = await BitsnapBackend.getCategories("project-1");
+    assert.deepEqual(result, {
+      items: [{ ...olderServer.items[0], imageUrl: null, descriptionHtml: null }],
+    });
+    assert.strictEqual(result.items[0].imageUrl, null);
+    assert.strictEqual(result.items[0].descriptionHtml, null);
+  });
+
+  // The schema itself behaves the same way, and keeps real values untouched.
+  const parsed = BitsnapModels.PublicCategorySchema.parse({
+    id: "cat_1",
+    slug: "ebooks",
+    name: "Ebooks",
+    imageUrl: "https://cdn.example/a.png",
+    descriptionHtml: "<p>Hi</p>",
+    defaultSort: "newest",
+    productCount: 0,
+  });
+  assert.equal(parsed.imageUrl, "https://cdn.example/a.png");
+  assert.equal(parsed.descriptionHtml, "<p>Hi</p>");
+  assert.equal(parsed.description, null);
 });
 
 // ---- Backend with includeDrafts (API v1 bridge) ---------------------------
@@ -524,4 +566,114 @@ test("API v1 category error reasons map to BitsnapApiError", async () => {
       return true;
     }
   );
+});
+
+test("API v1 client.categories create/update send imageUrl and descriptionHtml, and list returns them", async () => {
+  const category = {
+    id: "cat_1",
+    name: "Ebooks",
+    slug: "ebooks",
+    description: "Digital books",
+    imageUrl: "https://cdn.example/ebooks.png",
+    descriptionHtml: "<p>Digital books</p>",
+    position: 0,
+    visibleOnStorefront: true,
+    defaultSort: "newest",
+    productCount: 3,
+  };
+
+  const { calls, fetch } = makeClientRecorder((call) => {
+    const rpc = call.url.split("/").pop();
+    if (rpc === "ListCategories") return json({ categories: [category] });
+    if (rpc === "CreateCategory") return json({ category });
+    if (rpc === "UpdateCategory") {
+      return json({ category: { ...category, imageUrl: "", descriptionHtml: "" } });
+    }
+    throw new Error("unexpected rpc " + rpc);
+  });
+
+  const client = createBitsnapClient({
+    apiKey: "bs_test_abc",
+    host: "https://example.test",
+    fetch,
+  });
+
+  const listed = await client.categories.list();
+  const created = await client.categories.create({
+    name: "Ebooks",
+    imageUrl: "https://cdn.example/ebooks.png",
+    descriptionHtml: "<p>Digital books</p>",
+  });
+  // "" clears; the empty strings must reach the server, not be dropped.
+  const cleared = await client.categories.update({
+    id: "cat_1",
+    imageUrl: "",
+    descriptionHtml: "",
+  });
+  // undefined keeps: the fields are not sent at all.
+  await client.categories.update({ id: "cat_1", name: "Books" });
+  await client.categories.update({
+    id: "cat_1",
+    imageUrl: "https://cdn.example/new.png",
+    descriptionHtml: "<h2>Books</h2>",
+  });
+
+  assert.equal(listed.categories[0].imageUrl, "https://cdn.example/ebooks.png");
+  assert.equal(listed.categories[0].descriptionHtml, "<p>Digital books</p>");
+  assert.equal(created.category.imageUrl, "https://cdn.example/ebooks.png");
+  assert.equal(cleared.category.imageUrl, "");
+  assert.equal(cleared.category.descriptionHtml, "");
+
+  assert.equal(calls.length, 5);
+  assert.deepEqual(calls[1].body, {
+    name: "Ebooks",
+    imageUrl: "https://cdn.example/ebooks.png",
+    descriptionHtml: "<p>Digital books</p>",
+  });
+  assert.deepEqual(calls[2].body, { id: "cat_1", imageUrl: "", descriptionHtml: "" });
+  assert.deepEqual(calls[3].body, { id: "cat_1", name: "Books" });
+  assert.equal("imageUrl" in calls[3].body, false);
+  assert.equal("descriptionHtml" in calls[3].body, false);
+  assert.deepEqual(calls[4].body, {
+    id: "cat_1",
+    imageUrl: "https://cdn.example/new.png",
+    descriptionHtml: "<h2>Books</h2>",
+  });
+});
+
+test("API v1 category image and description errors expose the offending field", async () => {
+  for (const field of ["image_url", "description_html"]) {
+    const { fetch } = makeClientRecorder(() =>
+      json(
+        {
+          code: "invalid_argument",
+          message: "[invalid_request] " + field + " is not valid.",
+          details: [
+            {
+              type: "bitsnap.v1.ErrorInfo",
+              debug: { reason: "invalid_request", metadata: { field } },
+            },
+          ],
+        },
+        { status: 400, headers: { "Content-Type": "application/json", "X-Request-ID": "req-" + field } }
+      )
+    );
+    const client = createBitsnapClient({ apiKey: "bs_test_abc", fetch });
+    const request =
+      field === "image_url"
+        ? { name: "X", imageUrl: "http://insecure.example/a.png" }
+        : { name: "X", descriptionHtml: "<p>" + "a".repeat(20001) + "</p>" };
+
+    await assert.rejects(
+      () => client.categories.create(request),
+      (err) => {
+        assert.ok(err instanceof BitsnapApiError);
+        assert.equal(err.status, 400);
+        assert.equal(err.reason, "invalid_request");
+        assert.equal(err.metadata.field, field);
+        assert.equal(err.requestId, "req-" + field);
+        return true;
+      }
+    );
+  }
 });

@@ -181,17 +181,30 @@ export function createBitsnapClient(options: BitsnapClientOptions) {
      * Shared by test and live mode, like products.
      */
     categories: {
-      /** Active categories of the project, ordered by `position` ascending. Scope `products:read`. */
+      /**
+       * Active categories of the project, ordered by `position` ascending, each
+       * with `imageUrl` and `descriptionHtml` (`""` or absent when unset). Scope `products:read`.
+       */
       list: read<T.ListCategoriesRequest, T.ListCategoriesResponse>(
         "CategoriesService",
         "ListCategories",
       ),
-      /** Creates a category at the end of the project's list. Scope `products:write`. Honours `Idempotency-Key`. */
+      /**
+       * Creates a category at the end of the project's list. Scope `products:write`.
+       * Honours `Idempotency-Key`. `imageUrl` (https) and `descriptionHtml` (sanitised
+       * by the server) are optional: undefined or `""` means none. Bad values throw
+       * `BitsnapApiError` with `reason: "invalid_request"` and `metadata.field` set to `"image_url"` or
+       * `"description_html"`.
+       */
       create: write<T.CreateCategoryRequest, T.CreateCategoryResponse>(
         "CategoriesService",
         "CreateCategory",
       ),
-      /** Changes fields of a category; omitted fields stay as they are. Slug stays stable. */
+      /**
+       * Changes fields of a category; omitted fields stay as they are. Slug stays
+       * stable. For `imageUrl` and `descriptionHtml`: undefined keeps the current
+       * value, `""` clears it.
+       */
       update: write<T.UpdateCategoryRequest, T.UpdateCategoryResponse>(
         "CategoriesService",
         "UpdateCategory",

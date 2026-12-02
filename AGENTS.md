@@ -42,7 +42,7 @@ The schema parse works around broad response types in current declarations.
 Use this in a Next.js server component or Astro frontmatter (`import.meta.env`
 for Astro). `getProducts` accepts optional `{ category?, sort?, search?, includeDrafts? }`
 as its fifth argument; `getCategories(projectID)` returns `{ items }` of visible storefront
-categories, and `getProduct(projectID, id)` returns its product at `result?.data.result`.
+categories (each with `imageUrl` and server-sanitised `descriptionHtml`, `string | null`), and `getProduct(projectID, id)` returns its product at `result?.data.result`.
 
 ## Call the public API (products, orders, checkout, test payments)
 

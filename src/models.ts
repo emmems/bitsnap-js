@@ -70,6 +70,14 @@ export namespace BitsnapModels {
     slug: z.string(),
     name: z.string(),
     description: z.string().nullable().default(null),
+    /** Category picture: an absolute `https:` URL, or `null`. Servers older than 1.11 omit it (parsed as `null`). */
+    imageUrl: z.string().nullable().default(null),
+    /**
+     * Rich-text description as HTML, sanitised on the server (allow-list: `p`, `br`,
+     * `h2`-`h4`, `strong`/`b`, `em`/`i`, `u`, `s`, `ul`/`ol`/`li`, `blockquote` and
+     * `https`/`mailto` links), or `null`. Servers older than 1.11 omit it (parsed as `null`).
+     */
+    descriptionHtml: z.string().nullable().default(null),
     defaultSort: z.string() as z.ZodType<ProductSortKey | (string & {})>,
     productCount: z.number(),
   });

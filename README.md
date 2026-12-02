@@ -207,6 +207,53 @@ const { products, nextCursor } = await bitsnap.products.list({
 });
 ```
 
+#### Category images and rich-text descriptions (1.11.0)
+
+A category can have a picture (`imageUrl`, an absolute `https:` URL) and a
+rich-text description (`descriptionHtml`). `categories.create` and
+`categories.update` accept both; on `update`, `undefined` keeps the current
+value and `""` clears it. If you send `descriptionHtml` without `description`,
+the server derives the plain-text `description` from it. A bad value throws
+`BitsnapApiError` with `reason: "invalid_request"` and `e.metadata.field` set to
+`"image_url"` or `"description_html"`.
+
+```ts
+await bitsnap.categories.update({
+  id: "cat_…",
+  imageUrl: "https://cdn.example.com/ebooks.png",
+  descriptionHtml: "<p>All our <strong>ebooks</strong>.</p>",
+});
+
+await bitsnap.categories.update({ id: "cat_…", imageUrl: "" }); // clears the picture
+```
+
+Render them from the public storefront list (`getCategories` needs no API key
+and returns `null` for an unset field, also when the server is older than this
+feature):
+
+```tsx
+import { BitsnapBackend } from "bitsnap-js/backend";
+
+const { items } = await BitsnapBackend.getCategories(projectID);
+
+for (const c of items) {
+  // c.imageUrl: string | null, c.descriptionHtml: string | null
+  <section key={c.id}>
+    {c.imageUrl && <img src={c.imageUrl} alt="" width={48} height={48} />}
+    <h2>{c.name}</h2>
+    {c.descriptionHtml && (
+      <div dangerouslySetInnerHTML={{ __html: c.descriptionHtml }} />
+    )}
+  </section>;
+}
+```
+
+`descriptionHtml` is sanitised on the server. Only `p`, `br`, `h2`–`h4`,
+`strong`/`b`, `em`/`i`, `u`, `s`, `ul`/`ol`/`li`, `blockquote` and links with an
+`https` or `mailto` URL survive. You can render it as is, but nothing stops a
+site from sanitising it again (for example with DOMPurify) as defence in depth.
+The API v1 `categories.list` returns the same fields as `""` when unset.
+
 ### Payment links
 
 `bitsnap.paymentLinks` creates a link from a name and a gross price, without a
@@ -512,7 +559,9 @@ for (const product of withDrafts.data.result) {
 
 Fetches the storefront-visible categories of a project ordered by position (no API key).
 Returns `{ items: PublicCategory[] }` where each category has
-`{ id, slug, name, description, defaultSort, productCount }`.
+`{ id, slug, name, description, imageUrl, descriptionHtml, defaultSort, productCount }`
+(`imageUrl` and `descriptionHtml` are `string | null`; `descriptionHtml` is
+sanitised on the server, see "Category images and rich-text descriptions").
 
 ```typescript
 import { BitsnapBackend } from "bitsnap-js/backend";

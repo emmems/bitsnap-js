@@ -155,6 +155,13 @@ export type Category = {
   slug: string;
   /** Optional description (up to 1000 characters). Empty string when unset. */
   description: string;
+  /** Picture of the category: an absolute `https:` URL. Empty string (or absent on older servers) when unset. */
+  imageUrl?: string;
+  /**
+   * Rich-text description as HTML, sanitised on the server. Empty string (or
+   * absent on older servers) when unset. `description` stays the plain-text summary.
+   */
+  descriptionHtml?: string;
   /** Zero-based display order of the category in the storefront and dashboard. */
   position: number;
   /** Whether the category is shown on the public storefront. */
@@ -184,6 +191,19 @@ export type CreateCategoryRequest = {
   visibleOnStorefront?: boolean;
   /** Default storefront sort key. Defaults to `"newest"`. */
   defaultSort?: ProductSortKey;
+  /**
+   * Picture of the category: an absolute `https:` URL (up to 2048 characters, no
+   * credentials or spaces). Undefined or `""` means no image. An invalid URL fails
+   * with `BitsnapApiError` (`reason: "invalid_request"`, `metadata.field: "image_url"`).
+   */
+  imageUrl?: string;
+  /**
+   * Rich-text description as HTML; the server sanitises it (up to 20000
+   * characters afterwards). Undefined or `""` means none. When sent without
+   * `description`, the server derives the plain description from it. Invalid input
+   * fails with `reason: "invalid_request"`, `metadata.field: "description_html"`.
+   */
+  descriptionHtml?: string;
 };
 export type CreateCategoryResponse = { category: Category };
 
@@ -198,6 +218,18 @@ export type UpdateCategoryRequest = {
   visibleOnStorefront?: boolean;
   /** New default storefront sort key. Omit to keep. */
   defaultSort?: ProductSortKey;
+  /**
+   * New picture URL (absolute `https:`). Undefined keeps the current image, `""`
+   * clears it. An invalid URL fails with `reason: "invalid_request"`, `metadata.field: "image_url"`.
+   */
+  imageUrl?: string;
+  /**
+   * New rich-text description as HTML (sanitised by the server). Undefined keeps
+   * the current one, `""` clears it. When sent without `description`, the server
+   * derives the plain description from it. Invalid input fails with
+   * `reason: "invalid_request"`, `metadata.field: "description_html"`.
+   */
+  descriptionHtml?: string;
 };
 export type UpdateCategoryResponse = { category: Category };
 

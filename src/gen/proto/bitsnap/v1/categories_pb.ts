@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file bitsnap/v1/categories.proto.
  */
 export const file_bitsnap_v1_categories: GenFile = /*@__PURE__*/
-  fileDesc("ChtiaXRzbmFwL3YxL2NhdGVnb3JpZXMucHJvdG8SCmJpdHNuYXAudjEiNQoLQ2F0ZWdvcnlSZWYSCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIMCgRuYW1lGAMgASgJIoUCCghDYXRlZ29yeRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHNsdWcYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSEAoIcG9zaXRpb24YBSABKAUSHQoVdmlzaWJsZV9vbl9zdG9yZWZyb250GAYgASgIEhQKDGRlZmF1bHRfc29ydBgHIAEoCRIVCg1wcm9kdWN0X2NvdW50GAggASgFEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIi0KFUxpc3RDYXRlZ29yaWVzUmVxdWVzdBIUCgx2aXNpYmxlX29ubHkYASABKAgiQgoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRIoCgpjYXRlZ29yaWVzGAEgAygLMhQuYml0c25hcC52MS5DYXRlZ29yeSK5AQoVQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkSGAoLZGVzY3JpcHRpb24YAiABKAlIAIgBARIiChV2aXNpYmxlX29uX3N0b3JlZnJvbnQYAyABKAhIAYgBARIZCgxkZWZhdWx0X3NvcnQYBCABKAlIAogBAUIOCgxfZGVzY3JpcHRpb25CGAoWX3Zpc2libGVfb25fc3RvcmVmcm9udEIPCg1fZGVmYXVsdF9zb3J0IkAKFkNyZWF0ZUNhdGVnb3J5UmVzcG9uc2USJgoIY2F0ZWdvcnkYASABKAsyFC5iaXRzbmFwLnYxLkNhdGVnb3J5ItMBChVVcGRhdGVDYXRlZ29yeVJlcXVlc3QSCgoCaWQYASABKAkSEQoEbmFtZRgCIAEoCUgAiAEBEhgKC2Rlc2NyaXB0aW9uGAMgASgJSAGIAQESIgoVdmlzaWJsZV9vbl9zdG9yZWZyb250GAQgASgISAKIAQESGQoMZGVmYXVsdF9zb3J0GAUgASgJSAOIAQFCBwoFX25hbWVCDgoMX2Rlc2NyaXB0aW9uQhgKFl92aXNpYmxlX29uX3N0b3JlZnJvbnRCDwoNX2RlZmF1bHRfc29ydCJAChZVcGRhdGVDYXRlZ29yeVJlc3BvbnNlEiYKCGNhdGVnb3J5GAEgASgLMhQuYml0c25hcC52MS5DYXRlZ29yeSIjChVEZWxldGVDYXRlZ29yeVJlcXVlc3QSCgoCaWQYASABKAkiGAoWRGVsZXRlQ2F0ZWdvcnlSZXNwb25zZSJHChtTZXRQcm9kdWN0Q2F0ZWdvcmllc1JlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCRIUCgxjYXRlZ29yeV9pZHMYAiADKAkiSwocU2V0UHJvZHVjdENhdGVnb3JpZXNSZXNwb25zZRIrCgpjYXRlZ29yaWVzGAEgAygLMhcuYml0c25hcC52MS5DYXRlZ29yeVJlZjLiAwoRQ2F0ZWdvcmllc1NlcnZpY2USVwoOTGlzdENhdGVnb3JpZXMSIS5iaXRzbmFwLnYxLkxpc3RDYXRlZ29yaWVzUmVxdWVzdBoiLmJpdHNuYXAudjEuTGlzdENhdGVnb3JpZXNSZXNwb25zZRJXCg5DcmVhdGVDYXRlZ29yeRIhLmJpdHNuYXAudjEuQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0GiIuYml0c25hcC52MS5DcmVhdGVDYXRlZ29yeVJlc3BvbnNlElcKDlVwZGF0ZUNhdGVnb3J5EiEuYml0c25hcC52MS5VcGRhdGVDYXRlZ29yeVJlcXVlc3QaIi5iaXRzbmFwLnYxLlVwZGF0ZUNhdGVnb3J5UmVzcG9uc2USVwoORGVsZXRlQ2F0ZWdvcnkSIS5iaXRzbmFwLnYxLkRlbGV0ZUNhdGVnb3J5UmVxdWVzdBoiLmJpdHNuYXAudjEuRGVsZXRlQ2F0ZWdvcnlSZXNwb25zZRJpChRTZXRQcm9kdWN0Q2F0ZWdvcmllcxInLmJpdHNuYXAudjEuU2V0UHJvZHVjdENhdGVnb3JpZXNSZXF1ZXN0GiguYml0c25hcC52MS5TZXRQcm9kdWN0Q2F0ZWdvcmllc1Jlc3BvbnNlYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChtiaXRzbmFwL3YxL2NhdGVnb3JpZXMucHJvdG8SCmJpdHNuYXAudjEiNQoLQ2F0ZWdvcnlSZWYSCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIMCgRuYW1lGAMgASgJIrICCghDYXRlZ29yeRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHNsdWcYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSEAoIcG9zaXRpb24YBSABKAUSHQoVdmlzaWJsZV9vbl9zdG9yZWZyb250GAYgASgIEhQKDGRlZmF1bHRfc29ydBgHIAEoCRIVCg1wcm9kdWN0X2NvdW50GAggASgFEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWltYWdlX3VybBgLIAEoCRIYChBkZXNjcmlwdGlvbl9odG1sGAwgASgJIi0KFUxpc3RDYXRlZ29yaWVzUmVxdWVzdBIUCgx2aXNpYmxlX29ubHkYASABKAgiQgoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRIoCgpjYXRlZ29yaWVzGAEgAygLMhQuYml0c25hcC52MS5DYXRlZ29yeSKTAgoVQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkSGAoLZGVzY3JpcHRpb24YAiABKAlIAIgBARIiChV2aXNpYmxlX29uX3N0b3JlZnJvbnQYAyABKAhIAYgBARIZCgxkZWZhdWx0X3NvcnQYBCABKAlIAogBARIWCglpbWFnZV91cmwYBSABKAlIA4gBARIdChBkZXNjcmlwdGlvbl9odG1sGAYgASgJSASIAQFCDgoMX2Rlc2NyaXB0aW9uQhgKFl92aXNpYmxlX29uX3N0b3JlZnJvbnRCDwoNX2RlZmF1bHRfc29ydEIMCgpfaW1hZ2VfdXJsQhMKEV9kZXNjcmlwdGlvbl9odG1sIkAKFkNyZWF0ZUNhdGVnb3J5UmVzcG9uc2USJgoIY2F0ZWdvcnkYASABKAsyFC5iaXRzbmFwLnYxLkNhdGVnb3J5Iq0CChVVcGRhdGVDYXRlZ29yeVJlcXVlc3QSCgoCaWQYASABKAkSEQoEbmFtZRgCIAEoCUgAiAEBEhgKC2Rlc2NyaXB0aW9uGAMgASgJSAGIAQESIgoVdmlzaWJsZV9vbl9zdG9yZWZyb250GAQgASgISAKIAQESGQoMZGVmYXVsdF9zb3J0GAUgASgJSAOIAQESFgoJaW1hZ2VfdXJsGAYgASgJSASIAQESHQoQZGVzY3JpcHRpb25faHRtbBgHIAEoCUgFiAEBQgcKBV9uYW1lQg4KDF9kZXNjcmlwdGlvbkIYChZfdmlzaWJsZV9vbl9zdG9yZWZyb250Qg8KDV9kZWZhdWx0X3NvcnRCDAoKX2ltYWdlX3VybEITChFfZGVzY3JpcHRpb25faHRtbCJAChZVcGRhdGVDYXRlZ29yeVJlc3BvbnNlEiYKCGNhdGVnb3J5GAEgASgLMhQuYml0c25hcC52MS5DYXRlZ29yeSIjChVEZWxldGVDYXRlZ29yeVJlcXVlc3QSCgoCaWQYASABKAkiGAoWRGVsZXRlQ2F0ZWdvcnlSZXNwb25zZSJHChtTZXRQcm9kdWN0Q2F0ZWdvcmllc1JlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCRIUCgxjYXRlZ29yeV9pZHMYAiADKAkiSwocU2V0UHJvZHVjdENhdGVnb3JpZXNSZXNwb25zZRIrCgpjYXRlZ29yaWVzGAEgAygLMhcuYml0c25hcC52MS5DYXRlZ29yeVJlZjLiAwoRQ2F0ZWdvcmllc1NlcnZpY2USVwoOTGlzdENhdGVnb3JpZXMSIS5iaXRzbmFwLnYxLkxpc3RDYXRlZ29yaWVzUmVxdWVzdBoiLmJpdHNuYXAudjEuTGlzdENhdGVnb3JpZXNSZXNwb25zZRJXCg5DcmVhdGVDYXRlZ29yeRIhLmJpdHNuYXAudjEuQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0GiIuYml0c25hcC52MS5DcmVhdGVDYXRlZ29yeVJlc3BvbnNlElcKDlVwZGF0ZUNhdGVnb3J5EiEuYml0c25hcC52MS5VcGRhdGVDYXRlZ29yeVJlcXVlc3QaIi5iaXRzbmFwLnYxLlVwZGF0ZUNhdGVnb3J5UmVzcG9uc2USVwoORGVsZXRlQ2F0ZWdvcnkSIS5iaXRzbmFwLnYxLkRlbGV0ZUNhdGVnb3J5UmVxdWVzdBoiLmJpdHNuYXAudjEuRGVsZXRlQ2F0ZWdvcnlSZXNwb25zZRJpChRTZXRQcm9kdWN0Q2F0ZWdvcmllcxInLmJpdHNuYXAudjEuU2V0UHJvZHVjdENhdGVnb3JpZXNSZXF1ZXN0GiguYml0c25hcC52MS5TZXRQcm9kdWN0Q2F0ZWdvcmllc1Jlc3BvbnNlYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * A lightweight reference to a category attached to a product.
@@ -153,6 +153,24 @@ export type Category = Message<"bitsnap.v1.Category"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 10;
    */
   updatedAt?: Timestamp;
+
+  /**
+   * Optional picture of the category: an absolute `https:` URL (up to 2048
+   * characters). Empty when the category has no image.
+   *
+   * @generated from field: string image_url = 11;
+   */
+  imageUrl: string;
+
+  /**
+   * Optional rich-text description as sanitised HTML (up to 20000 characters).
+   * Only paragraphs, line breaks, headings h2 to h4, bold, italic, underline,
+   * strikethrough, lists, quotes and links (https or mailto) are kept. Empty
+   * when unset. `description` stays the plain-text summary.
+   *
+   * @generated from field: string description_html = 12;
+   */
+  descriptionHtml: string;
 };
 
 /**
@@ -231,6 +249,24 @@ export type CategoryJson = {
    * @generated from field: google.protobuf.Timestamp updated_at = 10;
    */
   updatedAt?: TimestampJson;
+
+  /**
+   * Optional picture of the category: an absolute `https:` URL (up to 2048
+   * characters). Empty when the category has no image.
+   *
+   * @generated from field: string image_url = 11;
+   */
+  imageUrl?: string;
+
+  /**
+   * Optional rich-text description as sanitised HTML (up to 20000 characters).
+   * Only paragraphs, line breaks, headings h2 to h4, bold, italic, underline,
+   * strikethrough, lists, quotes and links (https or mailto) are kept. Empty
+   * when unset. `description` stays the plain-text summary.
+   *
+   * @generated from field: string description_html = 12;
+   */
+  descriptionHtml?: string;
 };
 
 /**
@@ -334,6 +370,31 @@ export type CreateCategoryRequest = Message<"bitsnap.v1.CreateCategoryRequest"> 
    * @generated from field: optional string default_sort = 4;
    */
   defaultSort?: string;
+
+  /**
+   * Optional picture of the category: an absolute `https:` URL, up to 2048
+   * characters, no credentials, spaces, control characters, quotes, angle
+   * brackets or backslashes. Surrounding whitespace is trimmed. The stored
+   * value is the normalised URL (host lower-cased, internationalised host names
+   * as punycode, parentheses percent-encoded). Unset or an empty string means
+   * no image. Anything else is refused with `invalid_request` and
+   * `field: "image_url"`.
+   *
+   * @generated from field: optional string image_url = 5;
+   */
+  imageUrl?: string;
+
+  /**
+   * Optional rich-text description as HTML. The server sanitises it (anything
+   * outside the allowed tags is dropped, scripts and event handlers included)
+   * and refuses more than 20000 characters after sanitising with
+   * `invalid_request` and `field: "description_html"`. Unset or an empty string
+   * means none. When set and `description` is not, `description` is derived
+   * from the text of the HTML (up to 1000 characters).
+   *
+   * @generated from field: optional string description_html = 6;
+   */
+  descriptionHtml?: string;
 };
 
 /**
@@ -368,6 +429,31 @@ export type CreateCategoryRequestJson = {
    * @generated from field: optional string default_sort = 4;
    */
   defaultSort?: string;
+
+  /**
+   * Optional picture of the category: an absolute `https:` URL, up to 2048
+   * characters, no credentials, spaces, control characters, quotes, angle
+   * brackets or backslashes. Surrounding whitespace is trimmed. The stored
+   * value is the normalised URL (host lower-cased, internationalised host names
+   * as punycode, parentheses percent-encoded). Unset or an empty string means
+   * no image. Anything else is refused with `invalid_request` and
+   * `field: "image_url"`.
+   *
+   * @generated from field: optional string image_url = 5;
+   */
+  imageUrl?: string;
+
+  /**
+   * Optional rich-text description as HTML. The server sanitises it (anything
+   * outside the allowed tags is dropped, scripts and event handlers included)
+   * and refuses more than 20000 characters after sanitising with
+   * `invalid_request` and `field: "description_html"`. Unset or an empty string
+   * means none. When set and `description` is not, `description` is derived
+   * from the text of the HTML (up to 1000 characters).
+   *
+   * @generated from field: optional string description_html = 6;
+   */
+  descriptionHtml?: string;
 };
 
 /**
@@ -446,6 +532,28 @@ export type UpdateCategoryRequest = Message<"bitsnap.v1.UpdateCategoryRequest"> 
    * @generated from field: optional string default_sort = 5;
    */
   defaultSort?: string;
+
+  /**
+   * New picture of the category (same rules as on create). Leave unset to
+   * keep the current image; an empty string removes it. An invalid value is
+   * refused with `invalid_request` and `field: "image_url"`.
+   * `null` keeps the current value; only `""` removes it.
+   *
+   * @generated from field: optional string image_url = 6;
+   */
+  imageUrl?: string;
+
+  /**
+   * New rich-text description as HTML (same rules as on create). Leave unset to
+   * keep the current one; an empty string removes it. When set and `description`
+   * is not, `description` is derived from the text of the HTML, unless the
+   * current `description` was written by hand (it differs from the text of the
+   * current HTML): then it is kept.
+   * `null` keeps the current value; only `""` removes it.
+   *
+   * @generated from field: optional string description_html = 7;
+   */
+  descriptionHtml?: string;
 };
 
 /**
@@ -486,6 +594,28 @@ export type UpdateCategoryRequestJson = {
    * @generated from field: optional string default_sort = 5;
    */
   defaultSort?: string;
+
+  /**
+   * New picture of the category (same rules as on create). Leave unset to
+   * keep the current image; an empty string removes it. An invalid value is
+   * refused with `invalid_request` and `field: "image_url"`.
+   * `null` keeps the current value; only `""` removes it.
+   *
+   * @generated from field: optional string image_url = 6;
+   */
+  imageUrl?: string;
+
+  /**
+   * New rich-text description as HTML (same rules as on create). Leave unset to
+   * keep the current one; an empty string removes it. When set and `description`
+   * is not, `description` is derived from the text of the HTML, unless the
+   * current `description` was written by hand (it differs from the text of the
+   * current HTML): then it is kept.
+   * `null` keeps the current value; only `""` removes it.
+   *
+   * @generated from field: optional string description_html = 7;
+   */
+  descriptionHtml?: string;
 };
 
 /**

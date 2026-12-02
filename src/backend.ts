@@ -190,7 +190,9 @@ export async function getProduct(
 
 /**
  * Fetches storefront-visible categories of a project ordered by position
- * (public storefront endpoint, no API key required).
+ * (public storefront endpoint, no API key required). Each category carries
+ * `imageUrl` (https URL or `null`) and `descriptionHtml` (server-sanitised HTML
+ * or `null`); both are `null` when the server does not send them.
  */
 export async function getCategories(
   projectID: string,
