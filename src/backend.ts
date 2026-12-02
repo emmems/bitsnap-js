@@ -79,6 +79,9 @@ const publicListSchema = zod.object({
       currency: zod.string(),
       cartItemId: zod.string().optional(),
       categories: zod.array(BitsnapModels.CategoryRefSchema).optional(),
+      compareAtPrice: zod.number().nullable().optional(),
+      // A malformed badge list must not break the whole product list.
+      badges: zod.array(BitsnapModels.ResolvedBadgeSchema).optional().catch(undefined),
     })
   ),
   totalCount: zod.number(),
@@ -88,6 +91,9 @@ export type ProductSortKey = BitsnapModels.ProductSortKey;
 export type CategoryRef = BitsnapModels.CategoryRef;
 export type PublicCategory = BitsnapModels.PublicCategory;
 export type PublicCategoryList = BitsnapModels.PublicCategoryList;
+export type ResolvedBadge = BitsnapModels.ResolvedBadge;
+export type BadgeKey = BitsnapModels.BadgeKey;
+export type BadgeTone = BitsnapModels.BadgeTone;
 
 type GetProductsOptionsShape = {
   /** No effect: the public list has one row per product. Kept for compatibility. */
@@ -214,6 +220,21 @@ export async function getCategories(
 /** The storefront page size limit of `public-commerce/product-list`. */
 const PUBLIC_LIST_PAGE_SIZE = 48;
 
+/**
+ * Badges of a list card for an `Item`: `undefined` when none are left. `sale`
+ * is dropped unless `hasReferencePrice` (Omnibus: a discount percentage
+ * without the 30-day lowest price is misleading).
+ */
+function cardBadges(
+  badges: BitsnapModels.ResolvedBadge[] | undefined,
+  hasReferencePrice: boolean
+): BitsnapModels.ResolvedBadge[] | undefined {
+  const kept = (badges ?? []).filter(
+    (badge) => hasReferencePrice || badge.key !== "sale"
+  );
+  return kept.length > 0 ? kept : undefined;
+}
+
 async function getPublicProducts(
   projectID: string,
   limit: number,
@@ -262,11 +283,23 @@ async function getPublicProducts(
       details.find((d) => d.id === (card.cartItemId ?? card.id)) ??
       details.find((d) => d.id === card.id || d.id.startsWith(card.id + "_"));
     if (match) {
-      if (match.categories == null && card.categories != null) {
-        return { ...match, categories: card.categories };
-      }
-      return match;
+      // Badges and compareAtPrice exist only on the list card (the details
+      // endpoint does not carry them), so the card is the source.
+      const compareAtPrice = card.compareAtPrice ?? undefined;
+      // A `sale` badge is only valid next to the reference price.
+      const badges = cardBadges(card.badges, compareAtPrice !== undefined);
+      return {
+        ...match,
+        ...(match.categories == null && card.categories != null
+          ? { categories: card.categories }
+          : {}),
+        ...(badges !== undefined ? { badges } : {}),
+        ...(compareAtPrice !== undefined ? { compareAtPrice } : {}),
+      };
     }
+    // No pricing on this fallback item: it cannot show the reference price,
+    // so it never carries `sale`.
+    const fallbackBadges = cardBadges(card.badges, false);
     return {
       id: card.id,
       name: card.name,
@@ -277,6 +310,7 @@ async function getPublicProducts(
       images: card.image ? [card.image.url] : [],
       isPublished: true,
       ...(card.categories != null ? { categories: card.categories } : {}),
+      ...(fallbackBadges !== undefined ? { badges: fallbackBadges } : {}),
     };
   });
   return { success: true, result, totalCount };
@@ -817,6 +851,9 @@ export namespace BitsnapBackend {
   export type CategoryRef = BitsnapModels.CategoryRef;
   export type PublicCategory = BitsnapModels.PublicCategory;
   export type PublicCategoryList = BitsnapModels.PublicCategoryList;
+  export type ResolvedBadge = BitsnapModels.ResolvedBadge;
+  export type BadgeKey = BitsnapModels.BadgeKey;
+  export type BadgeTone = BitsnapModels.BadgeTone;
   export type NotificationRequest = zod.infer<typeof notificationRequestSchema>;
   export type ManagedProduct = zod.infer<typeof managedProductSchema>;
   export type ManagedProductVariant = zod.infer<typeof managedVariantSchema>;

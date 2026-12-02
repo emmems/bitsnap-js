@@ -255,6 +255,83 @@ const list = items.map((c) => (
 site from sanitising it again (for example with DOMPurify) as defence in depth.
 The API v1 `categories.list` returns the same fields as `""` when unset.
 
+### Product badges (1.12.0)
+
+`BitsnapBackend.getProducts` items carry optional `badges`: labels the shop
+computes for you (`sale`, `sold_out`, `coming_soon`, `last_pieces`, `new`),
+ordered by priority and already capped by the server. Each badge is
+`{ key, label, tone, kind }`; `label` is localised ("-25%", "Wyprzedane", …) and
+`tone` is one of `neutral`, `info`, `new`, `sale`, `warning`.
+
+- `badges` is `undefined` when the product has none, or when the server is older
+  than this feature (same as `categories`). It is never an empty array.
+- `key`, `tone` and `kind` are typed with the known values, but a newer server
+  may send others: they parse and are passed through. Draw an unknown tone with
+  neutral styling; do not throw on it.
+- `badges` and `compareAtPrice` come from the public product list, so only
+  `getProducts` sets them. `getProduct` does not.
+
+```tsx
+import { BitsnapBackend } from "bitsnap-js/backend";
+import type { ResolvedBadge } from "bitsnap-js/backend";
+
+const TONES = ["neutral", "info", "new", "sale", "warning"];
+const toneOf = (badge: ResolvedBadge) =>
+  TONES.includes(badge.tone) ? badge.tone : "neutral";
+
+const { data } = await BitsnapBackend.getProducts(projectID, 20, 0);
+const cards = data.result.map((product) => (
+  <article key={product.id}>
+    <h2>{product.name}</h2>
+    <ul>
+      {(product.badges ?? []).map((badge) => (
+        <li key={badge.key} data-tone={toneOf(badge)}>
+          {badge.label}
+        </li>
+      ))}
+    </ul>
+  </article>
+));
+```
+
+#### The `sale` badge and the lowest price (Omnibus)
+
+A `sale` badge shows a percentage (`-25%`, rounded down). That percentage is
+measured from the lowest price of the 30 days before the discount, which is
+`compareAtPrice` (minor units, like `price`). An item with a `sale` badge always
+carries `compareAtPrice`.
+
+**Draw the `sale` badge only next to `compareAtPrice`, and show it with the
+caption** "Lowest price in the 30 days before the discount" (PL: "Najniższa cena z
+30 dni przed obniżką"). A discount percentage without it is misleading under
+Omnibus (Directive 2019/2161, art. 6a). The SDK helps: it drops a `sale` badge
+that has no `compareAtPrice`, and on an item that could not be matched to its
+details (no `pricing`) it drops `sale` always.
+
+```tsx
+const price = (minor: number, currency: string) =>
+  new Intl.NumberFormat("en", { style: "currency", currency }).format(minor / 100);
+
+const saleBadge = product.badges?.find((b) => b.key === "sale");
+const priceBlock = (
+  <p>
+    {saleBadge && product.compareAtPrice != null ? (
+      <>
+        <span>{saleBadge.label}</span> <strong>{price(product.price, product.currency)}</strong>{" "}
+        <s>{price(product.compareAtPrice, product.currency)}</s>
+        <small>Lowest price in the 30 days before the discount</small>
+      </>
+    ) : (
+      <strong>{price(product.price, product.currency)}</strong>
+    )}
+  </p>
+);
+```
+
+`compareAtPrice` is the card's price for the cheapest variant, while
+`pricing.referencePrice` on the item belongs to the variant that `pricing`
+describes, which can be a different one. For the card use `compareAtPrice`.
+
 ### Payment links
 
 `bitsnap.paymentLinks` creates a link from a name and a gross price, without a
@@ -507,7 +584,8 @@ configure the project API key with `BitsnapBackend.setApiKey(...)` first: that
 path uses the public API (`/api/v1`, `products.list`) and the call throws before
 fetching when the key is missing. Each item exposes `isPublished` so drafts can
 be told apart from published products, and optional `categories` (`{ id, slug, name }[]`)
-when the product belongs to categories.
+when the product belongs to categories, and optional `badges` and `compareAtPrice`
+(see [Product badges](#product-badges-1120)).
 
 Optional `opts` fields:
 - `category?: string | readonly string[]` — filter by a category slug (or `cat_…` id

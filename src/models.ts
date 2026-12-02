@@ -88,6 +88,32 @@ export namespace BitsnapModels {
   });
   export type PublicCategoryList = z.infer<typeof PublicCategoryListSchema>;
 
+  /** Badge keys known to this SDK version. A newer server may send others. */
+  export type BadgeKey =
+    | "sale"
+    | "sold_out"
+    | "coming_soon"
+    | "last_pieces"
+    | "new";
+  /** Badge tones known to this SDK version. A newer server may send others. */
+  export type BadgeTone = "neutral" | "info" | "new" | "sale" | "warning";
+  /** Badge kinds known to this SDK version (`"manual"` is reserved). */
+  export type BadgeKind = "auto";
+
+  /**
+   * A product badge, resolved on the server. `label` is already localised.
+   * `key`, `tone` and `kind` are typed with the known values but are plain
+   * strings at runtime: a value from a newer server parses and must be drawn
+   * with neutral styling (or ignored), never throw.
+   */
+  export const ResolvedBadgeSchema = z.object({
+    key: z.string() as z.ZodType<BadgeKey | (string & {})>,
+    label: z.string(),
+    tone: z.string() as z.ZodType<BadgeTone | (string & {})>,
+    kind: z.string() as z.ZodType<BadgeKind | (string & {})>,
+  });
+  export type ResolvedBadge = z.infer<typeof ResolvedBadgeSchema>;
+
   export const AdditionalSchema = z.object({
     sku: z.string().optional(),
     baselinkerFields: BaselinkerFieldsSchema.optional(),
@@ -115,6 +141,21 @@ export namespace BitsnapModels {
     estimatedDeliveryAt: z.number().optional(),
     pricing: ProductPricingSchema.optional(),
     categories: z.array(CategoryRefSchema).optional(),
+    /**
+     * Product badges, ordered by priority and already capped by the server.
+     * Set only by `getProducts` (from the public list card) and only when
+     * non-empty: `undefined` when there are none or the server is older than
+     * 1.12 (same as `categories`). `getProduct` never sets it.
+     */
+    badges: z.array(ResolvedBadgeSchema).optional(),
+    /**
+     * Price before the discount, in minor units: the lowest price of the 30
+     * days before the discount (Omnibus). Set only by `getProducts`, from the
+     * list card, when the product is on sale. A `sale` badge always pairs with
+     * it: draw the badge only next to this price and say what it is
+     * ("Lowest price in the 30 days before the discount").
+     */
+    compareAtPrice: z.number().optional(),
   });
   export type Item = z.infer<typeof ItemSchema>;
 
