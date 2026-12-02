@@ -226,7 +226,8 @@ export type UpdateCategoryRequest = {
   /**
    * New rich-text description as HTML (sanitised by the server). Undefined keeps
    * the current one, `""` clears it. When sent without `description`, the server
-   * derives the plain description from it. Invalid input fails with
+   * derives the plain description from it, unless the current description was
+   * written by hand (then it is kept). Invalid input fails with
    * `reason: "invalid_request"`, `metadata.field: "description_html"`.
    */
   descriptionHtml?: string;

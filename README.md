@@ -213,7 +213,8 @@ A category can have a picture (`imageUrl`, an absolute `https:` URL) and a
 rich-text description (`descriptionHtml`). `categories.create` and
 `categories.update` accept both; on `update`, `undefined` keeps the current
 value and `""` clears it. If you send `descriptionHtml` without `description`,
-the server derives the plain-text `description` from it. A bad value throws
+the server derives the plain-text `description` from it, unless the current
+`description` was written by hand: on `update` that one is kept. A bad value throws
 `BitsnapApiError` with `reason: "invalid_request"` and `e.metadata.field` set to
 `"image_url"` or `"description_html"`.
 
@@ -236,16 +237,16 @@ import { BitsnapBackend } from "bitsnap-js/backend";
 
 const { items } = await BitsnapBackend.getCategories(projectID);
 
-for (const c of items) {
-  // c.imageUrl: string | null, c.descriptionHtml: string | null
+// c.imageUrl: string | null, c.descriptionHtml: string | null
+const list = items.map((c) => (
   <section key={c.id}>
     {c.imageUrl && <img src={c.imageUrl} alt="" width={48} height={48} />}
     <h2>{c.name}</h2>
     {c.descriptionHtml && (
       <div dangerouslySetInnerHTML={{ __html: c.descriptionHtml }} />
     )}
-  </section>;
-}
+  </section>
+));
 ```
 
 `descriptionHtml` is sanitised on the server. Only `p`, `br`, `h2`–`h4`,
