@@ -269,7 +269,8 @@ ordered by priority and already capped by the server. Each badge is
   may send others: they parse and are passed through. Draw an unknown tone with
   neutral styling; do not throw on it.
 - `badges` and `compareAtPrice` come from the public product list, so only
-  `getProducts` sets them. `getProduct` does not.
+  `getProducts` sets them (not with `includeDrafts`, which uses the API v1
+  path). `getProduct` does not.
 
 ```tsx
 import { BitsnapBackend } from "bitsnap-js/backend";
@@ -298,7 +299,9 @@ const cards = data.result.map((product) => (
 
 A `sale` badge shows a percentage (`-25%`, rounded down). That percentage is
 measured from the lowest price of the 30 days before the discount, which is
-`compareAtPrice` (minor units, like `price`). An item with a `sale` badge always
+`compareAtPrice` (minor units, like `price`; it pairs with the item's `price`).
+The SDK sets `compareAtPrice` and keeps `sale` only when the list card and the
+details show the same price; otherwise it leaves both out. An item with a `sale` badge always
 carries `compareAtPrice`.
 
 **Draw the `sale` badge only next to `compareAtPrice`, and show it with the
@@ -328,9 +331,10 @@ const priceBlock = (
 );
 ```
 
-`compareAtPrice` is the card's price for the cheapest variant, while
-`pricing.referencePrice` on the item belongs to the variant that `pricing`
-describes, which can be a different one. For the card use `compareAtPrice`.
+`compareAtPrice` pairs with the item's `price` (the cheapest variant's price on
+the card). `pricing.referencePrice` on the item belongs to the variant that
+`pricing` describes, which can be a different one. For the card use
+`compareAtPrice`.
 
 ### Payment links
 

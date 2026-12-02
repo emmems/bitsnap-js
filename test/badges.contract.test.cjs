@@ -173,3 +173,69 @@ test("getProduct does not set badges (details endpoint only)", async () => {
     }
   );
 });
+
+test("a card price that differs from the matched item's price drops compareAtPrice and sale", async () => {
+  await withFetch(
+    publicHandlers(
+      [card({ price: 3900, badges: [sale, isNew], compareAtPrice: 5200 })],
+      [productItem({ price: 4900 })]
+    ),
+    async () => {
+      const { data: { result } } = await BitsnapBackend.getProducts("project-1", 10, 0);
+      assert.equal(result[0].price, 4900);
+      assert.equal("compareAtPrice" in result[0], false);
+      assert.deepEqual(result[0].badges, [isNew]);
+    }
+  );
+});
+
+test("a different currency also breaks the pairing", async () => {
+  await withFetch(
+    publicHandlers(
+      [card({ currency: "EUR", badges: [sale], compareAtPrice: 6500 })],
+      [productItem()]
+    ),
+    async () => {
+      const { data: { result } } = await BitsnapBackend.getProducts("project-1", 10, 0);
+      assert.equal("compareAtPrice" in result[0], false);
+      assert.equal(result[0].badges, undefined);
+    }
+  );
+});
+
+test("the unmatched fallback item copies compareAtPrice (its price is the card's) and strips sale", async () => {
+  await withFetch(
+    publicHandlers(
+      [card({ id: "prodv2_9", cartItemId: "prodv2_9", badges: [sale, soldOut], compareAtPrice: 6500 })],
+      []
+    ),
+    async () => {
+      const { data: { result } } = await BitsnapBackend.getProducts("project-1", 10, 0);
+      assert.equal(result[0].price, 4900);
+      assert.equal(result[0].compareAtPrice, 6500);
+      assert.deepEqual(result[0].badges, [soldOut]);
+    }
+  );
+});
+
+test("details-side null compareAtPrice and malformed badges do not throw; sale without compareAtPrice is dropped", async () => {
+  await withFetch(
+    [["/public-commerce/products?", () => json({ success: true, result: [
+      productItem({ compareAtPrice: null, badges: [{ key: 1 }] }),
+    ] })]],
+    async () => {
+      const res = await BitsnapBackend.getProduct("project-1", "prodv2_1");
+      assert.equal(res.data.result.compareAtPrice, undefined);
+      assert.equal(res.data.result.badges, undefined);
+    }
+  );
+  await withFetch(
+    [["/public-commerce/products?", () => json({ success: true, result: [
+      productItem({ badges: [sale, isNew] }),
+    ] })]],
+    async () => {
+      const res = await BitsnapBackend.getProduct("project-1", "prodv2_1");
+      assert.deepEqual(res.data.result.badges, [isNew]);
+    }
+  );
+});

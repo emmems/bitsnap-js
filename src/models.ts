@@ -147,15 +147,22 @@ export namespace BitsnapModels {
      * non-empty: `undefined` when there are none or the server is older than
      * 1.12 (same as `categories`). `getProduct` never sets it.
      */
-    badges: z.array(ResolvedBadgeSchema).optional(),
+    badges: z.array(ResolvedBadgeSchema).optional().catch(undefined),
     /**
      * Price before the discount, in minor units: the lowest price of the 30
      * days before the discount (Omnibus). Set only by `getProducts`, from the
-     * list card, when the product is on sale. A `sale` badge always pairs with
-     * it: draw the badge only next to this price and say what it is
+     * list card, when the product is on sale, and only when it pairs with
+     * `price` (the card and the matched item show the same price). A `sale`
+     * badge always pairs with it: draw the badge only next to this price and
+     * say what it is
      * ("Lowest price in the 30 days before the discount").
      */
-    compareAtPrice: z.number().optional(),
+    compareAtPrice: z
+      .number()
+      .nullable()
+      .transform((value) => value ?? undefined)
+      .optional()
+      .catch(undefined),
   });
   export type Item = z.infer<typeof ItemSchema>;
 

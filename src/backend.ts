@@ -185,7 +185,9 @@ export async function getProduct(
       data: {
         success: true,
         message: undefined as string | undefined,
-        result: product as BitsnapModels.Item | undefined,
+        // A details-side `sale` badge follows the same pairing rule: it stays
+        // only next to a compareAtPrice of the same item.
+        result: withPairedBadges(product) as BitsnapModels.Item | undefined,
       },
     };
   } catch (error) {
@@ -221,18 +223,27 @@ export async function getCategories(
 const PUBLIC_LIST_PAGE_SIZE = 48;
 
 /**
- * Badges of a list card for an `Item`: `undefined` when none are left. `sale`
- * is dropped unless `hasReferencePrice` (Omnibus: a discount percentage
- * without the 30-day lowest price is misleading).
+ * Badges for an `Item`: `undefined` when none are left. `sale` is kept only
+ * when `pairsWithCompareAt`: the item carries a `compareAtPrice` that belongs
+ * to the same `price` it shows (Omnibus: a discount percentage without the
+ * 30-day lowest price of that same price is misleading).
  */
 function cardBadges(
   badges: BitsnapModels.ResolvedBadge[] | undefined,
-  hasReferencePrice: boolean
+  pairsWithCompareAt: boolean
 ): BitsnapModels.ResolvedBadge[] | undefined {
   const kept = (badges ?? []).filter(
-    (badge) => hasReferencePrice || badge.key !== "sale"
+    (badge) => pairsWithCompareAt || badge.key !== "sale"
   );
   return kept.length > 0 ? kept : undefined;
+}
+
+/** An item of the details endpoint with its own badges checked for pairing. */
+function withPairedBadges(item: BitsnapModels.Item): BitsnapModels.Item {
+  if (item.badges === undefined) return item;
+  const { badges: _badges, ...rest } = item;
+  const badges = cardBadges(item.badges, item.compareAtPrice !== undefined);
+  return badges !== undefined ? { ...rest, badges } : rest;
 }
 
 async function getPublicProducts(
@@ -283,13 +294,17 @@ async function getPublicProducts(
       details.find((d) => d.id === (card.cartItemId ?? card.id)) ??
       details.find((d) => d.id === card.id || d.id.startsWith(card.id + "_"));
     if (match) {
-      // Badges and compareAtPrice exist only on the list card (the details
-      // endpoint does not carry them), so the card is the source.
-      const compareAtPrice = card.compareAtPrice ?? undefined;
-      // A `sale` badge is only valid next to the reference price.
+      // Badges and compareAtPrice exist only on the list card, so the card
+      // is the source. The card's price is the cheapest variant's, while the
+      // matched item keeps the price of its first variant: the pair
+      // (price, compareAtPrice) is only valid when both prices agree.
+      const { badges: _detailBadges, compareAtPrice: _detailCompareAt, ...matchRest } = match;
+      const samePrice = match.price === card.price && match.currency === card.currency;
+      const compareAtPrice = samePrice ? (card.compareAtPrice ?? undefined) : undefined;
+      // A `sale` badge is only valid next to its reference price.
       const badges = cardBadges(card.badges, compareAtPrice !== undefined);
       return {
-        ...match,
+        ...matchRest,
         ...(match.categories == null && card.categories != null
           ? { categories: card.categories }
           : {}),
@@ -297,8 +312,10 @@ async function getPublicProducts(
         ...(compareAtPrice !== undefined ? { compareAtPrice } : {}),
       };
     }
-    // No pricing on this fallback item: it cannot show the reference price,
-    // so it never carries `sale`.
+    // The fallback item is built from the card, so price and compareAtPrice
+    // pair. It has no `pricing`, so it cannot show the 30-day reference price
+    // itself and never carries `sale`.
+    const compareAtPrice = card.compareAtPrice ?? undefined;
     const fallbackBadges = cardBadges(card.badges, false);
     return {
       id: card.id,
@@ -311,6 +328,7 @@ async function getPublicProducts(
       isPublished: true,
       ...(card.categories != null ? { categories: card.categories } : {}),
       ...(fallbackBadges !== undefined ? { badges: fallbackBadges } : {}),
+      ...(compareAtPrice !== undefined ? { compareAtPrice } : {}),
     };
   });
   return { success: true, result, totalCount };
