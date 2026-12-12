@@ -658,7 +658,7 @@ for (const category of categories) {
 }
 ```
 
-#### `BitsnapBackend.getShopTestimonials(projectID, options?, requestInit?)` (1.14.0)
+#### `BitsnapBackend.getShopTestimonials(projectID, options?, requestInit?)` (1.15.0)
 
 ```ts
 getShopTestimonials(
