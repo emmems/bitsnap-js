@@ -135,6 +135,60 @@ export type ProductSortKey =
   | "price_desc"
   | "bestselling";
 
+/** A lightweight reference to a category group. */
+export type CategoryGroupRef = {
+  /** Opaque group id (`catgrp_…`). */
+  id: string;
+  /** URL slug of the group. */
+  slug: string;
+  /** Display name of the group. */
+  name: string;
+};
+
+export type CategoryMetadataLink = {
+  platform: string;
+  url: string;
+};
+
+export type CategoryMetadataField = {
+  key: string;
+  label?: string;
+  /** One of `"text"`, `"textarea"`, `"url"`, `"email"`, `"image"`, `"links"`. */
+  type: "text" | "textarea" | "url" | "email" | "image" | "links" | (string & {});
+  value?: string;
+  links?: CategoryMetadataLink[];
+};
+
+export type CategoryGroupFieldTemplate = {
+  key: string;
+  label?: string;
+  type: "text" | "textarea" | "url" | "email" | "image" | "links" | (string & {});
+};
+
+export type CategoryGroup = {
+  id: string;
+  name: string;
+  slug: string;
+  position: number;
+  visibleOnStorefront: boolean;
+  metadataSchema?: CategoryGroupFieldTemplate[];
+  localizedNames?: Record<string, string>;
+  categoryCount: number;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type CategoryTranslation = {
+  categoryId: string;
+  locale: string;
+  name: string;
+  description: string;
+  descriptionHtml: string;
+  metadataOverrides?: Record<string, string>;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
 /** A lightweight reference to a category attached to a product. */
 export type CategoryRef = {
   /** Opaque category id (`cat_…`). */
@@ -143,6 +197,8 @@ export type CategoryRef = {
   slug: string;
   /** Display name of the category. */
   name: string;
+  /** Optional group this category belongs to. */
+  group?: CategoryGroupRef;
 };
 
 /** A product category of the project. */
@@ -162,6 +218,10 @@ export type Category = {
    * absent on older servers) when unset. `description` stays the plain-text summary.
    */
   descriptionHtml?: string;
+  /** Optional group id (`catgrp_…`). Empty string when ungrouped. */
+  groupId?: string;
+  /** Optional typed custom metadata fields. */
+  metadata?: CategoryMetadataField[];
   /** Zero-based display order of the category in the storefront and dashboard. */
   position: number;
   /** Whether the category is shown on the public storefront. */
@@ -179,6 +239,8 @@ export type Category = {
 export type ListCategoriesRequest = {
   /** When true, return only categories visible on the storefront. */
   visibleOnly?: boolean;
+  /** Optional filter by group id (`catgrp_…`). Empty string returns ungrouped only. */
+  groupId?: string;
 };
 export type ListCategoriesResponse = { categories: Category[] };
 
@@ -204,6 +266,10 @@ export type CreateCategoryRequest = {
    * fails with `reason: "invalid_request"`, `metadata.field: "description_html"`.
    */
   descriptionHtml?: string;
+  /** Optional group id (`catgrp_…`). */
+  groupId?: string;
+  /** Optional typed custom metadata fields. */
+  metadata?: CategoryMetadataField[];
 };
 export type CreateCategoryResponse = { category: Category };
 
@@ -231,6 +297,11 @@ export type UpdateCategoryRequest = {
    * `reason: "invalid_request"`, `metadata.field: "description_html"`.
    */
   descriptionHtml?: string;
+  /** Optional group id (`catgrp_…`); empty string ungroups. Omit to keep. */
+  groupId?: string;
+  /** When true, replaces `metadata` with the provided `metadata` list. */
+  updateMetadata?: boolean;
+  metadata?: CategoryMetadataField[];
 };
 export type UpdateCategoryResponse = { category: Category };
 
@@ -244,6 +315,50 @@ export type SetProductCategoriesRequest = {
   categoryIds: string[];
 };
 export type SetProductCategoriesResponse = { categories: CategoryRef[] };
+
+export type ListCategoryGroupsRequest = { visibleOnly?: boolean };
+export type ListCategoryGroupsResponse = { groups: CategoryGroup[] };
+
+export type CreateCategoryGroupRequest = {
+  name: string;
+  visibleOnStorefront?: boolean;
+  metadataSchema?: CategoryGroupFieldTemplate[];
+  localizedNames?: Record<string, string>;
+};
+export type CreateCategoryGroupResponse = { group: CategoryGroup };
+
+export type UpdateCategoryGroupRequest = {
+  id: string;
+  name?: string;
+  visibleOnStorefront?: boolean;
+  updateMetadataSchema?: boolean;
+  metadataSchema?: CategoryGroupFieldTemplate[];
+  updateLocalizedNames?: boolean;
+  localizedNames?: Record<string, string>;
+};
+export type UpdateCategoryGroupResponse = { group: CategoryGroup };
+
+export type DeleteCategoryGroupRequest = { id: string };
+export type DeleteCategoryGroupResponse = Record<string, never>;
+
+export type ListCategoryTranslationsRequest = { categoryId: string };
+export type ListCategoryTranslationsResponse = { translations: CategoryTranslation[] };
+
+export type UpsertCategoryTranslationRequest = {
+  categoryId: string;
+  locale: string;
+  name?: string;
+  description?: string;
+  descriptionHtml?: string;
+  metadataOverrides?: Record<string, string>;
+};
+export type UpsertCategoryTranslationResponse = { translation: CategoryTranslation };
+
+export type DeleteCategoryTranslationRequest = {
+  categoryId: string;
+  locale: string;
+};
+export type DeleteCategoryTranslationResponse = Record<string, never>;
 
 // ---- orders ----------------------------------------------------------------
 

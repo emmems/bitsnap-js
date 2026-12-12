@@ -219,6 +219,41 @@ export function createBitsnapClient(options: BitsnapClientOptions) {
         T.SetProductCategoriesRequest,
         T.SetProductCategoriesResponse
       >("CategoriesService", "SetProductCategories"),
+      /** Lists optional category groups of the project. Scope `products:read`. */
+      listGroups: read<
+        T.ListCategoryGroupsRequest,
+        T.ListCategoryGroupsResponse
+      >("CategoriesService", "ListCategoryGroups"),
+      /** Creates an optional category group. Scope `products:write`. Honours `Idempotency-Key`. */
+      createGroup: write<
+        T.CreateCategoryGroupRequest,
+        T.CreateCategoryGroupResponse
+      >("CategoriesService", "CreateCategoryGroup"),
+      /** Updates an existing category group. Scope `products:write`. Honours `Idempotency-Key`. */
+      updateGroup: write<
+        T.UpdateCategoryGroupRequest,
+        T.UpdateCategoryGroupResponse
+      >("CategoriesService", "UpdateCategoryGroup"),
+      /** Soft-deletes a category group and ungroups its categories. Scope `products:write`. */
+      deleteGroup: write<
+        T.DeleteCategoryGroupRequest,
+        T.DeleteCategoryGroupResponse
+      >("CategoriesService", "DeleteCategoryGroup"),
+      /** Lists localized overrides of a category. Scope `products:read`. */
+      listTranslations: read<
+        T.ListCategoryTranslationsRequest,
+        T.ListCategoryTranslationsResponse
+      >("CategoriesService", "ListCategoryTranslations"),
+      /** Creates or updates a localized override of a category. Scope `products:write`. */
+      upsertTranslation: write<
+        T.UpsertCategoryTranslationRequest,
+        T.UpsertCategoryTranslationResponse
+      >("CategoriesService", "UpsertCategoryTranslation"),
+      /** Deletes a localized override of a category. Scope `products:write`. */
+      deleteTranslation: write<
+        T.DeleteCategoryTranslationRequest,
+        T.DeleteCategoryTranslationResponse
+      >("CategoriesService", "DeleteCategoryTranslation"),
     },
 
     orders: {

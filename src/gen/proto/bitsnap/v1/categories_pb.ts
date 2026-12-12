@@ -12,7 +12,423 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file bitsnap/v1/categories.proto.
  */
 export const file_bitsnap_v1_categories: GenFile = /*@__PURE__*/
-  fileDesc("ChtiaXRzbmFwL3YxL2NhdGVnb3JpZXMucHJvdG8SCmJpdHNuYXAudjEiNQoLQ2F0ZWdvcnlSZWYSCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIMCgRuYW1lGAMgASgJIrICCghDYXRlZ29yeRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHNsdWcYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSEAoIcG9zaXRpb24YBSABKAUSHQoVdmlzaWJsZV9vbl9zdG9yZWZyb250GAYgASgIEhQKDGRlZmF1bHRfc29ydBgHIAEoCRIVCg1wcm9kdWN0X2NvdW50GAggASgFEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWltYWdlX3VybBgLIAEoCRIYChBkZXNjcmlwdGlvbl9odG1sGAwgASgJIi0KFUxpc3RDYXRlZ29yaWVzUmVxdWVzdBIUCgx2aXNpYmxlX29ubHkYASABKAgiQgoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRIoCgpjYXRlZ29yaWVzGAEgAygLMhQuYml0c25hcC52MS5DYXRlZ29yeSKTAgoVQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkSGAoLZGVzY3JpcHRpb24YAiABKAlIAIgBARIiChV2aXNpYmxlX29uX3N0b3JlZnJvbnQYAyABKAhIAYgBARIZCgxkZWZhdWx0X3NvcnQYBCABKAlIAogBARIWCglpbWFnZV91cmwYBSABKAlIA4gBARIdChBkZXNjcmlwdGlvbl9odG1sGAYgASgJSASIAQFCDgoMX2Rlc2NyaXB0aW9uQhgKFl92aXNpYmxlX29uX3N0b3JlZnJvbnRCDwoNX2RlZmF1bHRfc29ydEIMCgpfaW1hZ2VfdXJsQhMKEV9kZXNjcmlwdGlvbl9odG1sIkAKFkNyZWF0ZUNhdGVnb3J5UmVzcG9uc2USJgoIY2F0ZWdvcnkYASABKAsyFC5iaXRzbmFwLnYxLkNhdGVnb3J5Iq0CChVVcGRhdGVDYXRlZ29yeVJlcXVlc3QSCgoCaWQYASABKAkSEQoEbmFtZRgCIAEoCUgAiAEBEhgKC2Rlc2NyaXB0aW9uGAMgASgJSAGIAQESIgoVdmlzaWJsZV9vbl9zdG9yZWZyb250GAQgASgISAKIAQESGQoMZGVmYXVsdF9zb3J0GAUgASgJSAOIAQESFgoJaW1hZ2VfdXJsGAYgASgJSASIAQESHQoQZGVzY3JpcHRpb25faHRtbBgHIAEoCUgFiAEBQgcKBV9uYW1lQg4KDF9kZXNjcmlwdGlvbkIYChZfdmlzaWJsZV9vbl9zdG9yZWZyb250Qg8KDV9kZWZhdWx0X3NvcnRCDAoKX2ltYWdlX3VybEITChFfZGVzY3JpcHRpb25faHRtbCJAChZVcGRhdGVDYXRlZ29yeVJlc3BvbnNlEiYKCGNhdGVnb3J5GAEgASgLMhQuYml0c25hcC52MS5DYXRlZ29yeSIjChVEZWxldGVDYXRlZ29yeVJlcXVlc3QSCgoCaWQYASABKAkiGAoWRGVsZXRlQ2F0ZWdvcnlSZXNwb25zZSJHChtTZXRQcm9kdWN0Q2F0ZWdvcmllc1JlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCRIUCgxjYXRlZ29yeV9pZHMYAiADKAkiSwocU2V0UHJvZHVjdENhdGVnb3JpZXNSZXNwb25zZRIrCgpjYXRlZ29yaWVzGAEgAygLMhcuYml0c25hcC52MS5DYXRlZ29yeVJlZjLiAwoRQ2F0ZWdvcmllc1NlcnZpY2USVwoOTGlzdENhdGVnb3JpZXMSIS5iaXRzbmFwLnYxLkxpc3RDYXRlZ29yaWVzUmVxdWVzdBoiLmJpdHNuYXAudjEuTGlzdENhdGVnb3JpZXNSZXNwb25zZRJXCg5DcmVhdGVDYXRlZ29yeRIhLmJpdHNuYXAudjEuQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0GiIuYml0c25hcC52MS5DcmVhdGVDYXRlZ29yeVJlc3BvbnNlElcKDlVwZGF0ZUNhdGVnb3J5EiEuYml0c25hcC52MS5VcGRhdGVDYXRlZ29yeVJlcXVlc3QaIi5iaXRzbmFwLnYxLlVwZGF0ZUNhdGVnb3J5UmVzcG9uc2USVwoORGVsZXRlQ2F0ZWdvcnkSIS5iaXRzbmFwLnYxLkRlbGV0ZUNhdGVnb3J5UmVxdWVzdBoiLmJpdHNuYXAudjEuRGVsZXRlQ2F0ZWdvcnlSZXNwb25zZRJpChRTZXRQcm9kdWN0Q2F0ZWdvcmllcxInLmJpdHNuYXAudjEuU2V0UHJvZHVjdENhdGVnb3JpZXNSZXF1ZXN0GiguYml0c25hcC52MS5TZXRQcm9kdWN0Q2F0ZWdvcmllc1Jlc3BvbnNlYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChtiaXRzbmFwL3YxL2NhdGVnb3JpZXMucHJvdG8SCmJpdHNuYXAudjEiOgoQQ2F0ZWdvcnlHcm91cFJlZhIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJEgwKBG5hbWUYAyABKAkiNQoUQ2F0ZWdvcnlNZXRhZGF0YUxpbmsSEAoIcGxhdGZvcm0YASABKAkSCwoDdXJsGAIgASgJIoEBChVDYXRlZ29yeU1ldGFkYXRhRmllbGQSCwoDa2V5GAEgASgJEg0KBWxhYmVsGAIgASgJEgwKBHR5cGUYAyABKAkSDQoFdmFsdWUYBCABKAkSLwoFbGlua3MYBSADKAsyIC5iaXRzbmFwLnYxLkNhdGVnb3J5TWV0YWRhdGFMaW5rIkYKGkNhdGVnb3J5R3JvdXBGaWVsZFRlbXBsYXRlEgsKA2tleRgBIAEoCRINCgVsYWJlbBgCIAEoCRIMCgR0eXBlGAMgASgJIqADCg1DYXRlZ29yeUdyb3VwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2x1ZxgDIAEoCRIQCghwb3NpdGlvbhgEIAEoBRIdChV2aXNpYmxlX29uX3N0b3JlZnJvbnQYBSABKAgSPwoPbWV0YWRhdGFfc2NoZW1hGAYgAygLMiYuYml0c25hcC52MS5DYXRlZ29yeUdyb3VwRmllbGRUZW1wbGF0ZRJGCg9sb2NhbGl6ZWRfbmFtZXMYByADKAsyLS5iaXRzbmFwLnYxLkNhdGVnb3J5R3JvdXAuTG9jYWxpemVkTmFtZXNFbnRyeRIWCg5jYXRlZ29yeV9jb3VudBgIIAEoBRIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBo1ChNMb2NhbGl6ZWROYW1lc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi5QIKE0NhdGVnb3J5VHJhbnNsYXRpb24SEwoLY2F0ZWdvcnlfaWQYASABKAkSDgoGbG9jYWxlGAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSGAoQZGVzY3JpcHRpb25faHRtbBgFIAEoCRJSChJtZXRhZGF0YV9vdmVycmlkZXMYBiADKAsyNi5iaXRzbmFwLnYxLkNhdGVnb3J5VHJhbnNsYXRpb24uTWV0YWRhdGFPdmVycmlkZXNFbnRyeRIuCgpjcmVhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBo4ChZNZXRhZGF0YU92ZXJyaWRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEicQoLQ2F0ZWdvcnlSZWYSCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIMCgRuYW1lGAMgASgJEjAKBWdyb3VwGAQgASgLMhwuYml0c25hcC52MS5DYXRlZ29yeUdyb3VwUmVmSACIAQFCCAoGX2dyb3VwIvkCCghDYXRlZ29yeRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHNsdWcYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSEAoIcG9zaXRpb24YBSABKAUSHQoVdmlzaWJsZV9vbl9zdG9yZWZyb250GAYgASgIEhQKDGRlZmF1bHRfc29ydBgHIAEoCRIVCg1wcm9kdWN0X2NvdW50GAggASgFEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWltYWdlX3VybBgLIAEoCRIYChBkZXNjcmlwdGlvbl9odG1sGAwgASgJEhAKCGdyb3VwX2lkGA0gASgJEjMKCG1ldGFkYXRhGA4gAygLMiEuYml0c25hcC52MS5DYXRlZ29yeU1ldGFkYXRhRmllbGQiUQoVTGlzdENhdGVnb3JpZXNSZXF1ZXN0EhQKDHZpc2libGVfb25seRgBIAEoCBIVCghncm91cF9pZBgCIAEoCUgAiAEBQgsKCV9ncm91cF9pZCJCChZMaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlEigKCmNhdGVnb3JpZXMYASADKAsyFC5iaXRzbmFwLnYxLkNhdGVnb3J5IuwCChVDcmVhdGVDYXRlZ29yeVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIYCgtkZXNjcmlwdGlvbhgCIAEoCUgAiAEBEiIKFXZpc2libGVfb25fc3RvcmVmcm9udBgDIAEoCEgBiAEBEhkKDGRlZmF1bHRfc29ydBgEIAEoCUgCiAEBEhYKCWltYWdlX3VybBgFIAEoCUgDiAEBEh0KEGRlc2NyaXB0aW9uX2h0bWwYBiABKAlIBIgBARIVCghncm91cF9pZBgHIAEoCUgFiAEBEjMKCG1ldGFkYXRhGAggAygLMiEuYml0c25hcC52MS5DYXRlZ29yeU1ldGFkYXRhRmllbGRCDgoMX2Rlc2NyaXB0aW9uQhgKFl92aXNpYmxlX29uX3N0b3JlZnJvbnRCDwoNX2RlZmF1bHRfc29ydEIMCgpfaW1hZ2VfdXJsQhMKEV9kZXNjcmlwdGlvbl9odG1sQgsKCV9ncm91cF9pZCJAChZDcmVhdGVDYXRlZ29yeVJlc3BvbnNlEiYKCGNhdGVnb3J5GAEgASgLMhQuYml0c25hcC52MS5DYXRlZ29yeSKfAwoVVXBkYXRlQ2F0ZWdvcnlSZXF1ZXN0EgoKAmlkGAEgASgJEhEKBG5hbWUYAiABKAlIAIgBARIYCgtkZXNjcmlwdGlvbhgDIAEoCUgBiAEBEiIKFXZpc2libGVfb25fc3RvcmVmcm9udBgEIAEoCEgCiAEBEhkKDGRlZmF1bHRfc29ydBgFIAEoCUgDiAEBEhYKCWltYWdlX3VybBgGIAEoCUgEiAEBEh0KEGRlc2NyaXB0aW9uX2h0bWwYByABKAlIBYgBARIVCghncm91cF9pZBgIIAEoCUgGiAEBEhcKD3VwZGF0ZV9tZXRhZGF0YRgJIAEoCBIzCghtZXRhZGF0YRgKIAMoCzIhLmJpdHNuYXAudjEuQ2F0ZWdvcnlNZXRhZGF0YUZpZWxkQgcKBV9uYW1lQg4KDF9kZXNjcmlwdGlvbkIYChZfdmlzaWJsZV9vbl9zdG9yZWZyb250Qg8KDV9kZWZhdWx0X3NvcnRCDAoKX2ltYWdlX3VybEITChFfZGVzY3JpcHRpb25faHRtbEILCglfZ3JvdXBfaWQiQAoWVXBkYXRlQ2F0ZWdvcnlSZXNwb25zZRImCghjYXRlZ29yeRgBIAEoCzIULmJpdHNuYXAudjEuQ2F0ZWdvcnkiIwoVRGVsZXRlQ2F0ZWdvcnlSZXF1ZXN0EgoKAmlkGAEgASgJIhgKFkRlbGV0ZUNhdGVnb3J5UmVzcG9uc2UiRwobU2V0UHJvZHVjdENhdGVnb3JpZXNSZXF1ZXN0EhIKCnByb2R1Y3RfaWQYASABKAkSFAoMY2F0ZWdvcnlfaWRzGAIgAygJIksKHFNldFByb2R1Y3RDYXRlZ29yaWVzUmVzcG9uc2USKwoKY2F0ZWdvcmllcxgBIAMoCzIXLmJpdHNuYXAudjEuQ2F0ZWdvcnlSZWYiMQoZTGlzdENhdGVnb3J5R3JvdXBzUmVxdWVzdBIUCgx2aXNpYmxlX29ubHkYASABKAgiRwoaTGlzdENhdGVnb3J5R3JvdXBzUmVzcG9uc2USKQoGZ3JvdXBzGAEgAygLMhkuYml0c25hcC52MS5DYXRlZ29yeUdyb3VwIrUCChpDcmVhdGVDYXRlZ29yeUdyb3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJEiIKFXZpc2libGVfb25fc3RvcmVmcm9udBgCIAEoCEgAiAEBEj8KD21ldGFkYXRhX3NjaGVtYRgDIAMoCzImLmJpdHNuYXAudjEuQ2F0ZWdvcnlHcm91cEZpZWxkVGVtcGxhdGUSUwoPbG9jYWxpemVkX25hbWVzGAQgAygLMjouYml0c25hcC52MS5DcmVhdGVDYXRlZ29yeUdyb3VwUmVxdWVzdC5Mb2NhbGl6ZWROYW1lc0VudHJ5GjUKE0xvY2FsaXplZE5hbWVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIYChZfdmlzaWJsZV9vbl9zdG9yZWZyb250IkcKG0NyZWF0ZUNhdGVnb3J5R3JvdXBSZXNwb25zZRIoCgVncm91cBgBIAEoCzIZLmJpdHNuYXAudjEuQ2F0ZWdvcnlHcm91cCKPAwoaVXBkYXRlQ2F0ZWdvcnlHcm91cFJlcXVlc3QSCgoCaWQYASABKAkSEQoEbmFtZRgCIAEoCUgAiAEBEiIKFXZpc2libGVfb25fc3RvcmVmcm9udBgDIAEoCEgBiAEBEh4KFnVwZGF0ZV9tZXRhZGF0YV9zY2hlbWEYBCABKAgSPwoPbWV0YWRhdGFfc2NoZW1hGAUgAygLMiYuYml0c25hcC52MS5DYXRlZ29yeUdyb3VwRmllbGRUZW1wbGF0ZRIeChZ1cGRhdGVfbG9jYWxpemVkX25hbWVzGAYgASgIElMKD2xvY2FsaXplZF9uYW1lcxgHIAMoCzI6LmJpdHNuYXAudjEuVXBkYXRlQ2F0ZWdvcnlHcm91cFJlcXVlc3QuTG9jYWxpemVkTmFtZXNFbnRyeRo1ChNMb2NhbGl6ZWROYW1lc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCBwoFX25hbWVCGAoWX3Zpc2libGVfb25fc3RvcmVmcm9udCJHChtVcGRhdGVDYXRlZ29yeUdyb3VwUmVzcG9uc2USKAoFZ3JvdXAYASABKAsyGS5iaXRzbmFwLnYxLkNhdGVnb3J5R3JvdXAiKAoaRGVsZXRlQ2F0ZWdvcnlHcm91cFJlcXVlc3QSCgoCaWQYASABKAkiHQobRGVsZXRlQ2F0ZWdvcnlHcm91cFJlc3BvbnNlIjYKH0xpc3RDYXRlZ29yeVRyYW5zbGF0aW9uc1JlcXVlc3QSEwoLY2F0ZWdvcnlfaWQYASABKAkiWQogTGlzdENhdGVnb3J5VHJhbnNsYXRpb25zUmVzcG9uc2USNQoMdHJhbnNsYXRpb25zGAEgAygLMh8uYml0c25hcC52MS5DYXRlZ29yeVRyYW5zbGF0aW9uItwCCiBVcHNlcnRDYXRlZ29yeVRyYW5zbGF0aW9uUmVxdWVzdBITCgtjYXRlZ29yeV9pZBgBIAEoCRIOCgZsb2NhbGUYAiABKAkSEQoEbmFtZRgDIAEoCUgAiAEBEhgKC2Rlc2NyaXB0aW9uGAQgASgJSAGIAQESHQoQZGVzY3JpcHRpb25faHRtbBgFIAEoCUgCiAEBEl8KEm1ldGFkYXRhX292ZXJyaWRlcxgGIAMoCzJDLmJpdHNuYXAudjEuVXBzZXJ0Q2F0ZWdvcnlUcmFuc2xhdGlvblJlcXVlc3QuTWV0YWRhdGFPdmVycmlkZXNFbnRyeRo4ChZNZXRhZGF0YU92ZXJyaWRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCBwoFX25hbWVCDgoMX2Rlc2NyaXB0aW9uQhMKEV9kZXNjcmlwdGlvbl9odG1sIlkKIVVwc2VydENhdGVnb3J5VHJhbnNsYXRpb25SZXNwb25zZRI0Cgt0cmFuc2xhdGlvbhgBIAEoCzIfLmJpdHNuYXAudjEuQ2F0ZWdvcnlUcmFuc2xhdGlvbiJHCiBEZWxldGVDYXRlZ29yeVRyYW5zbGF0aW9uUmVxdWVzdBITCgtjYXRlZ29yeV9pZBgBIAEoCRIOCgZsb2NhbGUYAiABKAkiIwohRGVsZXRlQ2F0ZWdvcnlUcmFuc2xhdGlvblJlc3BvbnNlMuoJChFDYXRlZ29yaWVzU2VydmljZRJXCg5MaXN0Q2F0ZWdvcmllcxIhLmJpdHNuYXAudjEuTGlzdENhdGVnb3JpZXNSZXF1ZXN0GiIuYml0c25hcC52MS5MaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlElcKDkNyZWF0ZUNhdGVnb3J5EiEuYml0c25hcC52MS5DcmVhdGVDYXRlZ29yeVJlcXVlc3QaIi5iaXRzbmFwLnYxLkNyZWF0ZUNhdGVnb3J5UmVzcG9uc2USVwoOVXBkYXRlQ2F0ZWdvcnkSIS5iaXRzbmFwLnYxLlVwZGF0ZUNhdGVnb3J5UmVxdWVzdBoiLmJpdHNuYXAudjEuVXBkYXRlQ2F0ZWdvcnlSZXNwb25zZRJXCg5EZWxldGVDYXRlZ29yeRIhLmJpdHNuYXAudjEuRGVsZXRlQ2F0ZWdvcnlSZXF1ZXN0GiIuYml0c25hcC52MS5EZWxldGVDYXRlZ29yeVJlc3BvbnNlEmkKFFNldFByb2R1Y3RDYXRlZ29yaWVzEicuYml0c25hcC52MS5TZXRQcm9kdWN0Q2F0ZWdvcmllc1JlcXVlc3QaKC5iaXRzbmFwLnYxLlNldFByb2R1Y3RDYXRlZ29yaWVzUmVzcG9uc2USYwoSTGlzdENhdGVnb3J5R3JvdXBzEiUuYml0c25hcC52MS5MaXN0Q2F0ZWdvcnlHcm91cHNSZXF1ZXN0GiYuYml0c25hcC52MS5MaXN0Q2F0ZWdvcnlHcm91cHNSZXNwb25zZRJmChNDcmVhdGVDYXRlZ29yeUdyb3VwEiYuYml0c25hcC52MS5DcmVhdGVDYXRlZ29yeUdyb3VwUmVxdWVzdBonLmJpdHNuYXAudjEuQ3JlYXRlQ2F0ZWdvcnlHcm91cFJlc3BvbnNlEmYKE1VwZGF0ZUNhdGVnb3J5R3JvdXASJi5iaXRzbmFwLnYxLlVwZGF0ZUNhdGVnb3J5R3JvdXBSZXF1ZXN0GicuYml0c25hcC52MS5VcGRhdGVDYXRlZ29yeUdyb3VwUmVzcG9uc2USZgoTRGVsZXRlQ2F0ZWdvcnlHcm91cBImLmJpdHNuYXAudjEuRGVsZXRlQ2F0ZWdvcnlHcm91cFJlcXVlc3QaJy5iaXRzbmFwLnYxLkRlbGV0ZUNhdGVnb3J5R3JvdXBSZXNwb25zZRJ1ChhMaXN0Q2F0ZWdvcnlUcmFuc2xhdGlvbnMSKy5iaXRzbmFwLnYxLkxpc3RDYXRlZ29yeVRyYW5zbGF0aW9uc1JlcXVlc3QaLC5iaXRzbmFwLnYxLkxpc3RDYXRlZ29yeVRyYW5zbGF0aW9uc1Jlc3BvbnNlEngKGVVwc2VydENhdGVnb3J5VHJhbnNsYXRpb24SLC5iaXRzbmFwLnYxLlVwc2VydENhdGVnb3J5VHJhbnNsYXRpb25SZXF1ZXN0Gi0uYml0c25hcC52MS5VcHNlcnRDYXRlZ29yeVRyYW5zbGF0aW9uUmVzcG9uc2USeAoZRGVsZXRlQ2F0ZWdvcnlUcmFuc2xhdGlvbhIsLmJpdHNuYXAudjEuRGVsZXRlQ2F0ZWdvcnlUcmFuc2xhdGlvblJlcXVlc3QaLS5iaXRzbmFwLnYxLkRlbGV0ZUNhdGVnb3J5VHJhbnNsYXRpb25SZXNwb25zZWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+
+/**
+ * @generated from message bitsnap.v1.CategoryGroupRef
+ */
+export type CategoryGroupRef = Message<"bitsnap.v1.CategoryGroupRef"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+};
+
+/**
+ * @generated from message bitsnap.v1.CategoryGroupRef
+ */
+export type CategoryGroupRefJson = {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: string slug = 2;
+   */
+  slug?: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name?: string;
+};
+
+/**
+ * Describes the message bitsnap.v1.CategoryGroupRef.
+ * Use `create(CategoryGroupRefSchema)` to create a new message.
+ */
+export const CategoryGroupRefSchema: GenMessage<CategoryGroupRef, {jsonType: CategoryGroupRefJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 0);
+
+/**
+ * @generated from message bitsnap.v1.CategoryMetadataLink
+ */
+export type CategoryMetadataLink = Message<"bitsnap.v1.CategoryMetadataLink"> & {
+  /**
+   * @generated from field: string platform = 1;
+   */
+  platform: string;
+
+  /**
+   * @generated from field: string url = 2;
+   */
+  url: string;
+};
+
+/**
+ * @generated from message bitsnap.v1.CategoryMetadataLink
+ */
+export type CategoryMetadataLinkJson = {
+  /**
+   * @generated from field: string platform = 1;
+   */
+  platform?: string;
+
+  /**
+   * @generated from field: string url = 2;
+   */
+  url?: string;
+};
+
+/**
+ * Describes the message bitsnap.v1.CategoryMetadataLink.
+ * Use `create(CategoryMetadataLinkSchema)` to create a new message.
+ */
+export const CategoryMetadataLinkSchema: GenMessage<CategoryMetadataLink, {jsonType: CategoryMetadataLinkJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 1);
+
+/**
+ * @generated from message bitsnap.v1.CategoryMetadataField
+ */
+export type CategoryMetadataField = Message<"bitsnap.v1.CategoryMetadataField"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * One of: "text", "textarea", "url", "email", "image", "links".
+   *
+   * @generated from field: string type = 3;
+   */
+  type: string;
+
+  /**
+   * @generated from field: string value = 4;
+   */
+  value: string;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryMetadataLink links = 5;
+   */
+  links: CategoryMetadataLink[];
+};
+
+/**
+ * @generated from message bitsnap.v1.CategoryMetadataField
+ */
+export type CategoryMetadataFieldJson = {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key?: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label?: string;
+
+  /**
+   * One of: "text", "textarea", "url", "email", "image", "links".
+   *
+   * @generated from field: string type = 3;
+   */
+  type?: string;
+
+  /**
+   * @generated from field: string value = 4;
+   */
+  value?: string;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryMetadataLink links = 5;
+   */
+  links?: CategoryMetadataLinkJson[];
+};
+
+/**
+ * Describes the message bitsnap.v1.CategoryMetadataField.
+ * Use `create(CategoryMetadataFieldSchema)` to create a new message.
+ */
+export const CategoryMetadataFieldSchema: GenMessage<CategoryMetadataField, {jsonType: CategoryMetadataFieldJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 2);
+
+/**
+ * @generated from message bitsnap.v1.CategoryGroupFieldTemplate
+ */
+export type CategoryGroupFieldTemplate = Message<"bitsnap.v1.CategoryGroupFieldTemplate"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string type = 3;
+   */
+  type: string;
+};
+
+/**
+ * @generated from message bitsnap.v1.CategoryGroupFieldTemplate
+ */
+export type CategoryGroupFieldTemplateJson = {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key?: string;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label?: string;
+
+  /**
+   * @generated from field: string type = 3;
+   */
+  type?: string;
+};
+
+/**
+ * Describes the message bitsnap.v1.CategoryGroupFieldTemplate.
+ * Use `create(CategoryGroupFieldTemplateSchema)` to create a new message.
+ */
+export const CategoryGroupFieldTemplateSchema: GenMessage<CategoryGroupFieldTemplate, {jsonType: CategoryGroupFieldTemplateJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 3);
+
+/**
+ * @generated from message bitsnap.v1.CategoryGroup
+ */
+export type CategoryGroup = Message<"bitsnap.v1.CategoryGroup"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string slug = 3;
+   */
+  slug: string;
+
+  /**
+   * @generated from field: int32 position = 4;
+   */
+  position: number;
+
+  /**
+   * @generated from field: bool visible_on_storefront = 5;
+   */
+  visibleOnStorefront: boolean;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryGroupFieldTemplate metadata_schema = 6;
+   */
+  metadataSchema: CategoryGroupFieldTemplate[];
+
+  /**
+   * @generated from field: map<string, string> localized_names = 7;
+   */
+  localizedNames: { [key: string]: string };
+
+  /**
+   * @generated from field: int32 category_count = 8;
+   */
+  categoryCount: number;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 9;
+   */
+  createdAt?: Timestamp;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 10;
+   */
+  updatedAt?: Timestamp;
+};
+
+/**
+ * @generated from message bitsnap.v1.CategoryGroup
+ */
+export type CategoryGroupJson = {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: string slug = 3;
+   */
+  slug?: string;
+
+  /**
+   * @generated from field: int32 position = 4;
+   */
+  position?: number;
+
+  /**
+   * @generated from field: bool visible_on_storefront = 5;
+   */
+  visibleOnStorefront?: boolean;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryGroupFieldTemplate metadata_schema = 6;
+   */
+  metadataSchema?: CategoryGroupFieldTemplateJson[];
+
+  /**
+   * @generated from field: map<string, string> localized_names = 7;
+   */
+  localizedNames?: { [key: string]: string };
+
+  /**
+   * @generated from field: int32 category_count = 8;
+   */
+  categoryCount?: number;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 9;
+   */
+  createdAt?: TimestampJson;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 10;
+   */
+  updatedAt?: TimestampJson;
+};
+
+/**
+ * Describes the message bitsnap.v1.CategoryGroup.
+ * Use `create(CategoryGroupSchema)` to create a new message.
+ */
+export const CategoryGroupSchema: GenMessage<CategoryGroup, {jsonType: CategoryGroupJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 4);
+
+/**
+ * @generated from message bitsnap.v1.CategoryTranslation
+ */
+export type CategoryTranslation = Message<"bitsnap.v1.CategoryTranslation"> & {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId: string;
+
+  /**
+   * @generated from field: string locale = 2;
+   */
+  locale: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string description = 4;
+   */
+  description: string;
+
+  /**
+   * @generated from field: string description_html = 5;
+   */
+  descriptionHtml: string;
+
+  /**
+   * @generated from field: map<string, string> metadata_overrides = 6;
+   */
+  metadataOverrides: { [key: string]: string };
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 7;
+   */
+  createdAt?: Timestamp;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 8;
+   */
+  updatedAt?: Timestamp;
+};
+
+/**
+ * @generated from message bitsnap.v1.CategoryTranslation
+ */
+export type CategoryTranslationJson = {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId?: string;
+
+  /**
+   * @generated from field: string locale = 2;
+   */
+  locale?: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: string description = 4;
+   */
+  description?: string;
+
+  /**
+   * @generated from field: string description_html = 5;
+   */
+  descriptionHtml?: string;
+
+  /**
+   * @generated from field: map<string, string> metadata_overrides = 6;
+   */
+  metadataOverrides?: { [key: string]: string };
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 7;
+   */
+  createdAt?: TimestampJson;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 8;
+   */
+  updatedAt?: TimestampJson;
+};
+
+/**
+ * Describes the message bitsnap.v1.CategoryTranslation.
+ * Use `create(CategoryTranslationSchema)` to create a new message.
+ */
+export const CategoryTranslationSchema: GenMessage<CategoryTranslation, {jsonType: CategoryTranslationJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 5);
 
 /**
  * A lightweight reference to a category attached to a product.
@@ -40,6 +456,13 @@ export type CategoryRef = Message<"bitsnap.v1.CategoryRef"> & {
    * @generated from field: string name = 3;
    */
   name: string;
+
+  /**
+   * Optional group this category belongs to.
+   *
+   * @generated from field: optional bitsnap.v1.CategoryGroupRef group = 4;
+   */
+  group?: CategoryGroupRef;
 };
 
 /**
@@ -68,6 +491,13 @@ export type CategoryRefJson = {
    * @generated from field: string name = 3;
    */
   name?: string;
+
+  /**
+   * Optional group this category belongs to.
+   *
+   * @generated from field: optional bitsnap.v1.CategoryGroupRef group = 4;
+   */
+  group?: CategoryGroupRefJson;
 };
 
 /**
@@ -75,7 +505,7 @@ export type CategoryRefJson = {
  * Use `create(CategoryRefSchema)` to create a new message.
  */
 export const CategoryRefSchema: GenMessage<CategoryRef, {jsonType: CategoryRefJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 0);
+  messageDesc(file_bitsnap_v1_categories, 6);
 
 /**
  * A product category of the project.
@@ -171,6 +601,20 @@ export type Category = Message<"bitsnap.v1.Category"> & {
    * @generated from field: string description_html = 12;
    */
   descriptionHtml: string;
+
+  /**
+   * Optional group id (`catgrp_...`), empty when ungrouped.
+   *
+   * @generated from field: string group_id = 13;
+   */
+  groupId: string;
+
+  /**
+   * Optional typed custom metadata fields.
+   *
+   * @generated from field: repeated bitsnap.v1.CategoryMetadataField metadata = 14;
+   */
+  metadata: CategoryMetadataField[];
 };
 
 /**
@@ -267,6 +711,20 @@ export type CategoryJson = {
    * @generated from field: string description_html = 12;
    */
   descriptionHtml?: string;
+
+  /**
+   * Optional group id (`catgrp_...`), empty when ungrouped.
+   *
+   * @generated from field: string group_id = 13;
+   */
+  groupId?: string;
+
+  /**
+   * Optional typed custom metadata fields.
+   *
+   * @generated from field: repeated bitsnap.v1.CategoryMetadataField metadata = 14;
+   */
+  metadata?: CategoryMetadataFieldJson[];
 };
 
 /**
@@ -274,7 +732,7 @@ export type CategoryJson = {
  * Use `create(CategorySchema)` to create a new message.
  */
 export const CategorySchema: GenMessage<Category, {jsonType: CategoryJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 1);
+  messageDesc(file_bitsnap_v1_categories, 7);
 
 /**
  * @generated from message bitsnap.v1.ListCategoriesRequest
@@ -286,6 +744,13 @@ export type ListCategoriesRequest = Message<"bitsnap.v1.ListCategoriesRequest"> 
    * @generated from field: bool visible_only = 1;
    */
   visibleOnly: boolean;
+
+  /**
+   * Optional filter by group id (`catgrp_...`). Empty string returns ungrouped only.
+   *
+   * @generated from field: optional string group_id = 2;
+   */
+  groupId?: string;
 };
 
 /**
@@ -298,6 +763,13 @@ export type ListCategoriesRequestJson = {
    * @generated from field: bool visible_only = 1;
    */
   visibleOnly?: boolean;
+
+  /**
+   * Optional filter by group id (`catgrp_...`). Empty string returns ungrouped only.
+   *
+   * @generated from field: optional string group_id = 2;
+   */
+  groupId?: string;
 };
 
 /**
@@ -305,7 +777,7 @@ export type ListCategoriesRequestJson = {
  * Use `create(ListCategoriesRequestSchema)` to create a new message.
  */
 export const ListCategoriesRequestSchema: GenMessage<ListCategoriesRequest, {jsonType: ListCategoriesRequestJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 2);
+  messageDesc(file_bitsnap_v1_categories, 8);
 
 /**
  * @generated from message bitsnap.v1.ListCategoriesResponse
@@ -336,7 +808,7 @@ export type ListCategoriesResponseJson = {
  * Use `create(ListCategoriesResponseSchema)` to create a new message.
  */
 export const ListCategoriesResponseSchema: GenMessage<ListCategoriesResponse, {jsonType: ListCategoriesResponseJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 3);
+  messageDesc(file_bitsnap_v1_categories, 9);
 
 /**
  * @generated from message bitsnap.v1.CreateCategoryRequest
@@ -395,6 +867,20 @@ export type CreateCategoryRequest = Message<"bitsnap.v1.CreateCategoryRequest"> 
    * @generated from field: optional string description_html = 6;
    */
   descriptionHtml?: string;
+
+  /**
+   * Optional group id (`catgrp_...`). Unset or "" = ungrouped.
+   *
+   * @generated from field: optional string group_id = 7;
+   */
+  groupId?: string;
+
+  /**
+   * Optional typed custom metadata fields.
+   *
+   * @generated from field: repeated bitsnap.v1.CategoryMetadataField metadata = 8;
+   */
+  metadata: CategoryMetadataField[];
 };
 
 /**
@@ -454,6 +940,20 @@ export type CreateCategoryRequestJson = {
    * @generated from field: optional string description_html = 6;
    */
   descriptionHtml?: string;
+
+  /**
+   * Optional group id (`catgrp_...`). Unset or "" = ungrouped.
+   *
+   * @generated from field: optional string group_id = 7;
+   */
+  groupId?: string;
+
+  /**
+   * Optional typed custom metadata fields.
+   *
+   * @generated from field: repeated bitsnap.v1.CategoryMetadataField metadata = 8;
+   */
+  metadata?: CategoryMetadataFieldJson[];
 };
 
 /**
@@ -461,7 +961,7 @@ export type CreateCategoryRequestJson = {
  * Use `create(CreateCategoryRequestSchema)` to create a new message.
  */
 export const CreateCategoryRequestSchema: GenMessage<CreateCategoryRequest, {jsonType: CreateCategoryRequestJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 4);
+  messageDesc(file_bitsnap_v1_categories, 10);
 
 /**
  * @generated from message bitsnap.v1.CreateCategoryResponse
@@ -492,7 +992,7 @@ export type CreateCategoryResponseJson = {
  * Use `create(CreateCategoryResponseSchema)` to create a new message.
  */
 export const CreateCategoryResponseSchema: GenMessage<CreateCategoryResponse, {jsonType: CreateCategoryResponseJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 5);
+  messageDesc(file_bitsnap_v1_categories, 11);
 
 /**
  * @generated from message bitsnap.v1.UpdateCategoryRequest
@@ -554,6 +1054,25 @@ export type UpdateCategoryRequest = Message<"bitsnap.v1.UpdateCategoryRequest"> 
    * @generated from field: optional string description_html = 7;
    */
   descriptionHtml?: string;
+
+  /**
+   * Optional group id (`catgrp_...`). Unset = unchanged, "" = ungroup.
+   *
+   * @generated from field: optional string group_id = 8;
+   */
+  groupId?: string;
+
+  /**
+   * When true, replaces `metadata` with the repeated `metadata` list (empty clears it).
+   *
+   * @generated from field: bool update_metadata = 9;
+   */
+  updateMetadata: boolean;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryMetadataField metadata = 10;
+   */
+  metadata: CategoryMetadataField[];
 };
 
 /**
@@ -616,6 +1135,25 @@ export type UpdateCategoryRequestJson = {
    * @generated from field: optional string description_html = 7;
    */
   descriptionHtml?: string;
+
+  /**
+   * Optional group id (`catgrp_...`). Unset = unchanged, "" = ungroup.
+   *
+   * @generated from field: optional string group_id = 8;
+   */
+  groupId?: string;
+
+  /**
+   * When true, replaces `metadata` with the repeated `metadata` list (empty clears it).
+   *
+   * @generated from field: bool update_metadata = 9;
+   */
+  updateMetadata?: boolean;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryMetadataField metadata = 10;
+   */
+  metadata?: CategoryMetadataFieldJson[];
 };
 
 /**
@@ -623,7 +1161,7 @@ export type UpdateCategoryRequestJson = {
  * Use `create(UpdateCategoryRequestSchema)` to create a new message.
  */
 export const UpdateCategoryRequestSchema: GenMessage<UpdateCategoryRequest, {jsonType: UpdateCategoryRequestJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 6);
+  messageDesc(file_bitsnap_v1_categories, 12);
 
 /**
  * @generated from message bitsnap.v1.UpdateCategoryResponse
@@ -654,7 +1192,7 @@ export type UpdateCategoryResponseJson = {
  * Use `create(UpdateCategoryResponseSchema)` to create a new message.
  */
 export const UpdateCategoryResponseSchema: GenMessage<UpdateCategoryResponse, {jsonType: UpdateCategoryResponseJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 7);
+  messageDesc(file_bitsnap_v1_categories, 13);
 
 /**
  * @generated from message bitsnap.v1.DeleteCategoryRequest
@@ -685,7 +1223,7 @@ export type DeleteCategoryRequestJson = {
  * Use `create(DeleteCategoryRequestSchema)` to create a new message.
  */
 export const DeleteCategoryRequestSchema: GenMessage<DeleteCategoryRequest, {jsonType: DeleteCategoryRequestJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 8);
+  messageDesc(file_bitsnap_v1_categories, 14);
 
 /**
  * @generated from message bitsnap.v1.DeleteCategoryResponse
@@ -704,7 +1242,7 @@ export type DeleteCategoryResponseJson = {
  * Use `create(DeleteCategoryResponseSchema)` to create a new message.
  */
 export const DeleteCategoryResponseSchema: GenMessage<DeleteCategoryResponse, {jsonType: DeleteCategoryResponseJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 9);
+  messageDesc(file_bitsnap_v1_categories, 15);
 
 /**
  * @generated from message bitsnap.v1.SetProductCategoriesRequest
@@ -751,7 +1289,7 @@ export type SetProductCategoriesRequestJson = {
  * Use `create(SetProductCategoriesRequestSchema)` to create a new message.
  */
 export const SetProductCategoriesRequestSchema: GenMessage<SetProductCategoriesRequest, {jsonType: SetProductCategoriesRequestJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 10);
+  messageDesc(file_bitsnap_v1_categories, 16);
 
 /**
  * @generated from message bitsnap.v1.SetProductCategoriesResponse
@@ -782,7 +1320,519 @@ export type SetProductCategoriesResponseJson = {
  * Use `create(SetProductCategoriesResponseSchema)` to create a new message.
  */
 export const SetProductCategoriesResponseSchema: GenMessage<SetProductCategoriesResponse, {jsonType: SetProductCategoriesResponseJson}> = /*@__PURE__*/
-  messageDesc(file_bitsnap_v1_categories, 11);
+  messageDesc(file_bitsnap_v1_categories, 17);
+
+/**
+ * @generated from message bitsnap.v1.ListCategoryGroupsRequest
+ */
+export type ListCategoryGroupsRequest = Message<"bitsnap.v1.ListCategoryGroupsRequest"> & {
+  /**
+   * @generated from field: bool visible_only = 1;
+   */
+  visibleOnly: boolean;
+};
+
+/**
+ * @generated from message bitsnap.v1.ListCategoryGroupsRequest
+ */
+export type ListCategoryGroupsRequestJson = {
+  /**
+   * @generated from field: bool visible_only = 1;
+   */
+  visibleOnly?: boolean;
+};
+
+/**
+ * Describes the message bitsnap.v1.ListCategoryGroupsRequest.
+ * Use `create(ListCategoryGroupsRequestSchema)` to create a new message.
+ */
+export const ListCategoryGroupsRequestSchema: GenMessage<ListCategoryGroupsRequest, {jsonType: ListCategoryGroupsRequestJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 18);
+
+/**
+ * @generated from message bitsnap.v1.ListCategoryGroupsResponse
+ */
+export type ListCategoryGroupsResponse = Message<"bitsnap.v1.ListCategoryGroupsResponse"> & {
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryGroup groups = 1;
+   */
+  groups: CategoryGroup[];
+};
+
+/**
+ * @generated from message bitsnap.v1.ListCategoryGroupsResponse
+ */
+export type ListCategoryGroupsResponseJson = {
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryGroup groups = 1;
+   */
+  groups?: CategoryGroupJson[];
+};
+
+/**
+ * Describes the message bitsnap.v1.ListCategoryGroupsResponse.
+ * Use `create(ListCategoryGroupsResponseSchema)` to create a new message.
+ */
+export const ListCategoryGroupsResponseSchema: GenMessage<ListCategoryGroupsResponse, {jsonType: ListCategoryGroupsResponseJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 19);
+
+/**
+ * @generated from message bitsnap.v1.CreateCategoryGroupRequest
+ */
+export type CreateCategoryGroupRequest = Message<"bitsnap.v1.CreateCategoryGroupRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: optional bool visible_on_storefront = 2;
+   */
+  visibleOnStorefront?: boolean;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryGroupFieldTemplate metadata_schema = 3;
+   */
+  metadataSchema: CategoryGroupFieldTemplate[];
+
+  /**
+   * @generated from field: map<string, string> localized_names = 4;
+   */
+  localizedNames: { [key: string]: string };
+};
+
+/**
+ * @generated from message bitsnap.v1.CreateCategoryGroupRequest
+ */
+export type CreateCategoryGroupRequestJson = {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: optional bool visible_on_storefront = 2;
+   */
+  visibleOnStorefront?: boolean;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryGroupFieldTemplate metadata_schema = 3;
+   */
+  metadataSchema?: CategoryGroupFieldTemplateJson[];
+
+  /**
+   * @generated from field: map<string, string> localized_names = 4;
+   */
+  localizedNames?: { [key: string]: string };
+};
+
+/**
+ * Describes the message bitsnap.v1.CreateCategoryGroupRequest.
+ * Use `create(CreateCategoryGroupRequestSchema)` to create a new message.
+ */
+export const CreateCategoryGroupRequestSchema: GenMessage<CreateCategoryGroupRequest, {jsonType: CreateCategoryGroupRequestJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 20);
+
+/**
+ * @generated from message bitsnap.v1.CreateCategoryGroupResponse
+ */
+export type CreateCategoryGroupResponse = Message<"bitsnap.v1.CreateCategoryGroupResponse"> & {
+  /**
+   * @generated from field: bitsnap.v1.CategoryGroup group = 1;
+   */
+  group?: CategoryGroup;
+};
+
+/**
+ * @generated from message bitsnap.v1.CreateCategoryGroupResponse
+ */
+export type CreateCategoryGroupResponseJson = {
+  /**
+   * @generated from field: bitsnap.v1.CategoryGroup group = 1;
+   */
+  group?: CategoryGroupJson;
+};
+
+/**
+ * Describes the message bitsnap.v1.CreateCategoryGroupResponse.
+ * Use `create(CreateCategoryGroupResponseSchema)` to create a new message.
+ */
+export const CreateCategoryGroupResponseSchema: GenMessage<CreateCategoryGroupResponse, {jsonType: CreateCategoryGroupResponseJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 21);
+
+/**
+ * @generated from message bitsnap.v1.UpdateCategoryGroupRequest
+ */
+export type UpdateCategoryGroupRequest = Message<"bitsnap.v1.UpdateCategoryGroupRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: optional string name = 2;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: optional bool visible_on_storefront = 3;
+   */
+  visibleOnStorefront?: boolean;
+
+  /**
+   * @generated from field: bool update_metadata_schema = 4;
+   */
+  updateMetadataSchema: boolean;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryGroupFieldTemplate metadata_schema = 5;
+   */
+  metadataSchema: CategoryGroupFieldTemplate[];
+
+  /**
+   * @generated from field: bool update_localized_names = 6;
+   */
+  updateLocalizedNames: boolean;
+
+  /**
+   * @generated from field: map<string, string> localized_names = 7;
+   */
+  localizedNames: { [key: string]: string };
+};
+
+/**
+ * @generated from message bitsnap.v1.UpdateCategoryGroupRequest
+ */
+export type UpdateCategoryGroupRequestJson = {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: optional string name = 2;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: optional bool visible_on_storefront = 3;
+   */
+  visibleOnStorefront?: boolean;
+
+  /**
+   * @generated from field: bool update_metadata_schema = 4;
+   */
+  updateMetadataSchema?: boolean;
+
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryGroupFieldTemplate metadata_schema = 5;
+   */
+  metadataSchema?: CategoryGroupFieldTemplateJson[];
+
+  /**
+   * @generated from field: bool update_localized_names = 6;
+   */
+  updateLocalizedNames?: boolean;
+
+  /**
+   * @generated from field: map<string, string> localized_names = 7;
+   */
+  localizedNames?: { [key: string]: string };
+};
+
+/**
+ * Describes the message bitsnap.v1.UpdateCategoryGroupRequest.
+ * Use `create(UpdateCategoryGroupRequestSchema)` to create a new message.
+ */
+export const UpdateCategoryGroupRequestSchema: GenMessage<UpdateCategoryGroupRequest, {jsonType: UpdateCategoryGroupRequestJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 22);
+
+/**
+ * @generated from message bitsnap.v1.UpdateCategoryGroupResponse
+ */
+export type UpdateCategoryGroupResponse = Message<"bitsnap.v1.UpdateCategoryGroupResponse"> & {
+  /**
+   * @generated from field: bitsnap.v1.CategoryGroup group = 1;
+   */
+  group?: CategoryGroup;
+};
+
+/**
+ * @generated from message bitsnap.v1.UpdateCategoryGroupResponse
+ */
+export type UpdateCategoryGroupResponseJson = {
+  /**
+   * @generated from field: bitsnap.v1.CategoryGroup group = 1;
+   */
+  group?: CategoryGroupJson;
+};
+
+/**
+ * Describes the message bitsnap.v1.UpdateCategoryGroupResponse.
+ * Use `create(UpdateCategoryGroupResponseSchema)` to create a new message.
+ */
+export const UpdateCategoryGroupResponseSchema: GenMessage<UpdateCategoryGroupResponse, {jsonType: UpdateCategoryGroupResponseJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 23);
+
+/**
+ * @generated from message bitsnap.v1.DeleteCategoryGroupRequest
+ */
+export type DeleteCategoryGroupRequest = Message<"bitsnap.v1.DeleteCategoryGroupRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * @generated from message bitsnap.v1.DeleteCategoryGroupRequest
+ */
+export type DeleteCategoryGroupRequestJson = {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id?: string;
+};
+
+/**
+ * Describes the message bitsnap.v1.DeleteCategoryGroupRequest.
+ * Use `create(DeleteCategoryGroupRequestSchema)` to create a new message.
+ */
+export const DeleteCategoryGroupRequestSchema: GenMessage<DeleteCategoryGroupRequest, {jsonType: DeleteCategoryGroupRequestJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 24);
+
+/**
+ * @generated from message bitsnap.v1.DeleteCategoryGroupResponse
+ */
+export type DeleteCategoryGroupResponse = Message<"bitsnap.v1.DeleteCategoryGroupResponse"> & {
+};
+
+/**
+ * @generated from message bitsnap.v1.DeleteCategoryGroupResponse
+ */
+export type DeleteCategoryGroupResponseJson = {
+};
+
+/**
+ * Describes the message bitsnap.v1.DeleteCategoryGroupResponse.
+ * Use `create(DeleteCategoryGroupResponseSchema)` to create a new message.
+ */
+export const DeleteCategoryGroupResponseSchema: GenMessage<DeleteCategoryGroupResponse, {jsonType: DeleteCategoryGroupResponseJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 25);
+
+/**
+ * @generated from message bitsnap.v1.ListCategoryTranslationsRequest
+ */
+export type ListCategoryTranslationsRequest = Message<"bitsnap.v1.ListCategoryTranslationsRequest"> & {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId: string;
+};
+
+/**
+ * @generated from message bitsnap.v1.ListCategoryTranslationsRequest
+ */
+export type ListCategoryTranslationsRequestJson = {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId?: string;
+};
+
+/**
+ * Describes the message bitsnap.v1.ListCategoryTranslationsRequest.
+ * Use `create(ListCategoryTranslationsRequestSchema)` to create a new message.
+ */
+export const ListCategoryTranslationsRequestSchema: GenMessage<ListCategoryTranslationsRequest, {jsonType: ListCategoryTranslationsRequestJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 26);
+
+/**
+ * @generated from message bitsnap.v1.ListCategoryTranslationsResponse
+ */
+export type ListCategoryTranslationsResponse = Message<"bitsnap.v1.ListCategoryTranslationsResponse"> & {
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryTranslation translations = 1;
+   */
+  translations: CategoryTranslation[];
+};
+
+/**
+ * @generated from message bitsnap.v1.ListCategoryTranslationsResponse
+ */
+export type ListCategoryTranslationsResponseJson = {
+  /**
+   * @generated from field: repeated bitsnap.v1.CategoryTranslation translations = 1;
+   */
+  translations?: CategoryTranslationJson[];
+};
+
+/**
+ * Describes the message bitsnap.v1.ListCategoryTranslationsResponse.
+ * Use `create(ListCategoryTranslationsResponseSchema)` to create a new message.
+ */
+export const ListCategoryTranslationsResponseSchema: GenMessage<ListCategoryTranslationsResponse, {jsonType: ListCategoryTranslationsResponseJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 27);
+
+/**
+ * @generated from message bitsnap.v1.UpsertCategoryTranslationRequest
+ */
+export type UpsertCategoryTranslationRequest = Message<"bitsnap.v1.UpsertCategoryTranslationRequest"> & {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId: string;
+
+  /**
+   * @generated from field: string locale = 2;
+   */
+  locale: string;
+
+  /**
+   * @generated from field: optional string name = 3;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: optional string description = 4;
+   */
+  description?: string;
+
+  /**
+   * @generated from field: optional string description_html = 5;
+   */
+  descriptionHtml?: string;
+
+  /**
+   * @generated from field: map<string, string> metadata_overrides = 6;
+   */
+  metadataOverrides: { [key: string]: string };
+};
+
+/**
+ * @generated from message bitsnap.v1.UpsertCategoryTranslationRequest
+ */
+export type UpsertCategoryTranslationRequestJson = {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId?: string;
+
+  /**
+   * @generated from field: string locale = 2;
+   */
+  locale?: string;
+
+  /**
+   * @generated from field: optional string name = 3;
+   */
+  name?: string;
+
+  /**
+   * @generated from field: optional string description = 4;
+   */
+  description?: string;
+
+  /**
+   * @generated from field: optional string description_html = 5;
+   */
+  descriptionHtml?: string;
+
+  /**
+   * @generated from field: map<string, string> metadata_overrides = 6;
+   */
+  metadataOverrides?: { [key: string]: string };
+};
+
+/**
+ * Describes the message bitsnap.v1.UpsertCategoryTranslationRequest.
+ * Use `create(UpsertCategoryTranslationRequestSchema)` to create a new message.
+ */
+export const UpsertCategoryTranslationRequestSchema: GenMessage<UpsertCategoryTranslationRequest, {jsonType: UpsertCategoryTranslationRequestJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 28);
+
+/**
+ * @generated from message bitsnap.v1.UpsertCategoryTranslationResponse
+ */
+export type UpsertCategoryTranslationResponse = Message<"bitsnap.v1.UpsertCategoryTranslationResponse"> & {
+  /**
+   * @generated from field: bitsnap.v1.CategoryTranslation translation = 1;
+   */
+  translation?: CategoryTranslation;
+};
+
+/**
+ * @generated from message bitsnap.v1.UpsertCategoryTranslationResponse
+ */
+export type UpsertCategoryTranslationResponseJson = {
+  /**
+   * @generated from field: bitsnap.v1.CategoryTranslation translation = 1;
+   */
+  translation?: CategoryTranslationJson;
+};
+
+/**
+ * Describes the message bitsnap.v1.UpsertCategoryTranslationResponse.
+ * Use `create(UpsertCategoryTranslationResponseSchema)` to create a new message.
+ */
+export const UpsertCategoryTranslationResponseSchema: GenMessage<UpsertCategoryTranslationResponse, {jsonType: UpsertCategoryTranslationResponseJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 29);
+
+/**
+ * @generated from message bitsnap.v1.DeleteCategoryTranslationRequest
+ */
+export type DeleteCategoryTranslationRequest = Message<"bitsnap.v1.DeleteCategoryTranslationRequest"> & {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId: string;
+
+  /**
+   * @generated from field: string locale = 2;
+   */
+  locale: string;
+};
+
+/**
+ * @generated from message bitsnap.v1.DeleteCategoryTranslationRequest
+ */
+export type DeleteCategoryTranslationRequestJson = {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId?: string;
+
+  /**
+   * @generated from field: string locale = 2;
+   */
+  locale?: string;
+};
+
+/**
+ * Describes the message bitsnap.v1.DeleteCategoryTranslationRequest.
+ * Use `create(DeleteCategoryTranslationRequestSchema)` to create a new message.
+ */
+export const DeleteCategoryTranslationRequestSchema: GenMessage<DeleteCategoryTranslationRequest, {jsonType: DeleteCategoryTranslationRequestJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 30);
+
+/**
+ * @generated from message bitsnap.v1.DeleteCategoryTranslationResponse
+ */
+export type DeleteCategoryTranslationResponse = Message<"bitsnap.v1.DeleteCategoryTranslationResponse"> & {
+};
+
+/**
+ * @generated from message bitsnap.v1.DeleteCategoryTranslationResponse
+ */
+export type DeleteCategoryTranslationResponseJson = {
+};
+
+/**
+ * Describes the message bitsnap.v1.DeleteCategoryTranslationResponse.
+ * Use `create(DeleteCategoryTranslationResponseSchema)` to create a new message.
+ */
+export const DeleteCategoryTranslationResponseSchema: GenMessage<DeleteCategoryTranslationResponse, {jsonType: DeleteCategoryTranslationResponseJson}> = /*@__PURE__*/
+  messageDesc(file_bitsnap_v1_categories, 31);
 
 /**
  * Product categories and product-to-category assignments of the project.
@@ -857,6 +1907,78 @@ export const CategoriesService: GenService<{
     methodKind: "unary";
     input: typeof SetProductCategoriesRequestSchema;
     output: typeof SetProductCategoriesResponseSchema;
+  },
+  /**
+   * Lists active category groups of the project, ordered by `position` ascending.
+   * Needs `products:read`.
+   *
+   * @generated from rpc bitsnap.v1.CategoriesService.ListCategoryGroups
+   */
+  listCategoryGroups: {
+    methodKind: "unary";
+    input: typeof ListCategoryGroupsRequestSchema;
+    output: typeof ListCategoryGroupsResponseSchema;
+  },
+  /**
+   * Creates an optional category group. Needs `products:write`. Honours `Idempotency-Key`.
+   *
+   * @generated from rpc bitsnap.v1.CategoriesService.CreateCategoryGroup
+   */
+  createCategoryGroup: {
+    methodKind: "unary";
+    input: typeof CreateCategoryGroupRequestSchema;
+    output: typeof CreateCategoryGroupResponseSchema;
+  },
+  /**
+   * Updates an existing category group. Needs `products:write`. Honours `Idempotency-Key`.
+   *
+   * @generated from rpc bitsnap.v1.CategoriesService.UpdateCategoryGroup
+   */
+  updateCategoryGroup: {
+    methodKind: "unary";
+    input: typeof UpdateCategoryGroupRequestSchema;
+    output: typeof UpdateCategoryGroupResponseSchema;
+  },
+  /**
+   * Soft-deletes a category group and ungroups its categories (categories are kept).
+   * Needs `products:write`. Honours `Idempotency-Key`.
+   *
+   * @generated from rpc bitsnap.v1.CategoriesService.DeleteCategoryGroup
+   */
+  deleteCategoryGroup: {
+    methodKind: "unary";
+    input: typeof DeleteCategoryGroupRequestSchema;
+    output: typeof DeleteCategoryGroupResponseSchema;
+  },
+  /**
+   * Lists localized overrides of a category. Needs `products:read`.
+   *
+   * @generated from rpc bitsnap.v1.CategoriesService.ListCategoryTranslations
+   */
+  listCategoryTranslations: {
+    methodKind: "unary";
+    input: typeof ListCategoryTranslationsRequestSchema;
+    output: typeof ListCategoryTranslationsResponseSchema;
+  },
+  /**
+   * Creates or updates a localized override for a category. Needs `products:write`.
+   *
+   * @generated from rpc bitsnap.v1.CategoriesService.UpsertCategoryTranslation
+   */
+  upsertCategoryTranslation: {
+    methodKind: "unary";
+    input: typeof UpsertCategoryTranslationRequestSchema;
+    output: typeof UpsertCategoryTranslationResponseSchema;
+  },
+  /**
+   * Deletes a localized override for a category. Needs `products:write`.
+   *
+   * @generated from rpc bitsnap.v1.CategoriesService.DeleteCategoryTranslation
+   */
+  deleteCategoryTranslation: {
+    methodKind: "unary";
+    input: typeof DeleteCategoryTranslationRequestSchema;
+    output: typeof DeleteCategoryTranslationResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_bitsnap_v1_categories, 0);

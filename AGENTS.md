@@ -40,9 +40,10 @@ const products = result.data.result;
 
 The schema parse works around broad response types in current declarations.
 Use this in a Next.js server component or Astro frontmatter (`import.meta.env`
-for Astro). `getProducts` accepts optional `{ category?, sort?, search?, includeDrafts? }`
-as its fifth argument; `getCategories(projectID)` returns `{ items }` of visible storefront
-categories (each with `imageUrl` and server-sanitised `descriptionHtml`, `string | null`), and `getProduct(projectID, id)` returns its product at `result?.data.result`.
+for Astro). `getProducts` accepts optional `{ category?, categoryGroups?, locale?, sort?, search?, includeDrafts? }`
+as its fifth argument (`categoryGroups` filters AND across groups, OR within each group);
+`getCategories(projectID, { locale?, group? })` returns `{ items }` of visible storefront
+categories (each with `imageUrl`, server-sanitised `descriptionHtml`, `group` and typed `metadata`), and `getProduct(projectID, id)` returns its product at `result?.data.result`.
 `getProducts` items may carry `badges` (`{ key, label, tone, kind }[]`, unknown strings possible) and `compareAtPrice`; draw a `sale` badge only next to the 30-day lowest price (`compareAtPrice`), never alone (Omnibus). `getProduct` has neither. Only `getProducts` sets them (not with `includeDrafts`, which uses the API v1 path); `compareAtPrice` pairs with `price`, and `sale` is dropped when the card and details prices differ.
 
 ## Call the public API (products, orders, checkout, test payments)
@@ -61,7 +62,7 @@ await bitsnap.checkout.settleTestPayment({ orderId, outcome: "TEST_PAYMENT_OUTCO
 ```
 
 - Services: `account.get`, `products.{list,get,create,update}`,
-  `categories.{list,create,update,delete,setProductCategories}` (`products:read`/`products:write`),
+  `categories.{list,create,update,delete,setProductCategories,listGroups,createGroup,updateGroup,deleteGroup,listTranslations,upsertTranslation,deleteTranslation}` (`products:read`/`products:write`),
   `orders.{list,get}`,
   `coupons.*`, `webhooks.{list,create,delete}`, `checkout.{createCheckoutLink,settleTestPayment}`,
   `stats.getSalesSummary`, `paymentLinks.{create,get,list,archive,send}` (quick

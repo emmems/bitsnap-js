@@ -266,7 +266,13 @@ test("getCategories fetches public-commerce/categories without Authorization and
     assert.equal(calls[0].headers.get("authorization"), null);
     assert.equal(calls[0].headers.get("x-custom"), "yes");
     assert.ok(calls[0].headers.get("x-bitsnap-client"));
-    assert.deepEqual(result, payload);
+    assert.deepEqual(result, {
+      items: payload.items.map((item) => ({
+        ...item,
+        group: null,
+        metadata: [],
+      })),
+    });
   });
 
   // 429 rate-limit response propagates Retry-After onto BitsnapApiError.
@@ -303,7 +309,7 @@ test("getCategories maps a missing imageUrl and descriptionHtml (older server) t
   await withFetch([["/public-commerce/categories", () => json(olderServer)]], async () => {
     const result = await BitsnapBackend.getCategories("project-1");
     assert.deepEqual(result, {
-      items: [{ ...olderServer.items[0], imageUrl: null, descriptionHtml: null }],
+      items: [{ ...olderServer.items[0], imageUrl: null, descriptionHtml: null, group: null, metadata: [] }],
     });
     assert.strictEqual(result.items[0].imageUrl, null);
     assert.strictEqual(result.items[0].descriptionHtml, null);
@@ -676,4 +682,176 @@ test("API v1 category image and description errors expose the offending field", 
       }
     );
   }
+});
+
+test("BitsnapBackend.getCategories passes locale & group options and parses group + metadata", async () => {
+  await withFetch(
+    [
+      [
+        "/api/integrations/proj_1/public-commerce/categories",
+        () =>
+          json({
+            items: [
+              {
+                id: "cat_1",
+                slug: "kowalski-studio",
+                name: "Kowalski Studio EN",
+                description: "Warsaw design studio",
+                imageUrl: "https://cdn.example.com/hero.jpg",
+                descriptionHtml: "<p>Warsaw design studio</p>",
+                group: { id: "catgrp_1", slug: "projektanci", name: "Designers" },
+                metadata: [
+                  { key: "displayNameImage", type: "image", value: "https://cdn.example.com/wordmark.svg" },
+                  {
+                    key: "socials",
+                    type: "links",
+                    value: [{ platform: "instagram", url: "https://instagram.com/kowalski" }],
+                  },
+                ],
+                defaultSort: "newest",
+                productCount: 4,
+              },
+            ],
+          }),
+      ],
+    ],
+    async (calls) => {
+      const res = await BitsnapBackend.getCategories("proj_1", {
+        group: "projektanci",
+        locale: "en",
+      });
+      const parsedUrl = new URL(calls[0].url);
+      assert.equal(parsedUrl.searchParams.get("group"), "projektanci");
+      assert.equal(parsedUrl.searchParams.get("locale"), "en");
+      assert.equal(res.items.length, 1);
+      assert.deepEqual(res.items[0].group, {
+        id: "catgrp_1",
+        slug: "projektanci",
+        name: "Designers",
+      });
+      assert.equal(res.items[0].metadata.length, 2);
+    }
+  );
+});
+
+test("BitsnapBackend.getProducts sends group[<slug>] AND filters and locale", async () => {
+  await withFetch(
+    [
+      [
+        "/public-commerce/product-list",
+        () =>
+          json({
+            items: [
+              {
+                id: "prodv2_1",
+                name: "Bluza Kowalski",
+                price: 29900,
+                currency: "PLN",
+                categories: [
+                  { id: "cat_1", slug: "bluzy", name: "Hoodies" },
+                  {
+                    id: "cat_2",
+                    slug: "kowalski-studio",
+                    name: "Kowalski Studio",
+                    group: { id: "catgrp_1", slug: "projektanci", name: "Designers" },
+                  },
+                ],
+              },
+            ],
+            totalCount: 1,
+          }),
+      ],
+      [
+        "/public-commerce/products",
+        () =>
+          json({
+            success: true,
+            result: [
+              {
+                id: "prodv2_1",
+                name: "Bluza Kowalski",
+                price: 29900,
+                currency: "PLN",
+                image_url: "",
+                images: [],
+                categories: [
+                  { id: "cat_1", slug: "bluzy", name: "Hoodies" },
+                  {
+                    id: "cat_2",
+                    slug: "kowalski-studio",
+                    name: "Kowalski Studio",
+                    group: { id: "catgrp_1", slug: "projektanci", name: "Designers" },
+                  },
+                ],
+              },
+            ],
+          }),
+      ],
+    ],
+    async (calls) => {
+      const res = await BitsnapBackend.getProducts("proj_1", 10, 0, undefined, {
+        category: "bluzy",
+        categoryGroups: { projektanci: ["kowalski-studio", "maja-nowak"] },
+        locale: "en",
+      });
+      const listUrl = new URL(calls[0].url);
+      assert.equal(listUrl.searchParams.get("category"), "bluzy");
+      assert.equal(listUrl.searchParams.get("group[projektanci]"), "kowalski-studio,maja-nowak");
+      assert.equal(listUrl.searchParams.get("locale"), "en");
+      const productsUrl = new URL(calls[1].url);
+      assert.equal(productsUrl.searchParams.get("locale"), "en");
+      assert.equal(res.data.result[0].categories[1].group.slug, "projektanci");
+    }
+  );
+});
+
+test("API v1 client.categories group & translation RPCs route to CategoriesService", async () => {
+  const { calls, fetch } = makeClientRecorder((call) => {
+    const url = call.url;
+    if (url.endsWith("/ListCategoryGroups")) return json({ groups: [] });
+    if (url.endsWith("/CreateCategoryGroup")) {
+      return json({ group: { id: "catgrp_1", name: "Projektanci", slug: "projektanci", position: 0, visibleOnStorefront: true, categoryCount: 0 } });
+    }
+    if (url.endsWith("/UpdateCategoryGroup")) {
+      return json({ group: { id: "catgrp_1", name: "Twórcy", slug: "projektanci", position: 0, visibleOnStorefront: true, categoryCount: 0 } });
+    }
+    if (url.endsWith("/DeleteCategoryGroup")) return json({});
+    if (url.endsWith("/ListCategoryTranslations")) return json({ translations: [] });
+    if (url.endsWith("/UpsertCategoryTranslation")) {
+      return json({ translation: { categoryId: "cat_1", locale: "en-US", name: "Designers EN", description: "", descriptionHtml: "" } });
+    }
+    if (url.endsWith("/DeleteCategoryTranslation")) return json({});
+    return json({});
+  });
+  const client = createBitsnapClient({ apiKey: "bs_test_abc", fetch });
+
+  await client.categories.listGroups({});
+  await client.categories.createGroup({
+    name: "Projektanci",
+    localizedNames: { "en-US": "Designers" },
+    metadataSchema: [{ key: "displayNameImage", type: "image" }],
+  });
+  await client.categories.updateGroup({ id: "catgrp_1", name: "Twórcy" });
+  await client.categories.deleteGroup({ id: "catgrp_1" });
+  await client.categories.listTranslations({ categoryId: "cat_1" });
+  await client.categories.upsertTranslation({
+    categoryId: "cat_1",
+    locale: "en-US",
+    name: "Designers EN",
+    metadataOverrides: { city: "Warsaw" },
+  });
+  await client.categories.deleteTranslation({ categoryId: "cat_1", locale: "en-US" });
+
+  assert.deepEqual(
+    calls.map((c) => new URL(c.url).pathname),
+    [
+      "/api/v1/bitsnap.v1.CategoriesService/ListCategoryGroups",
+      "/api/v1/bitsnap.v1.CategoriesService/CreateCategoryGroup",
+      "/api/v1/bitsnap.v1.CategoriesService/UpdateCategoryGroup",
+      "/api/v1/bitsnap.v1.CategoriesService/DeleteCategoryGroup",
+      "/api/v1/bitsnap.v1.CategoriesService/ListCategoryTranslations",
+      "/api/v1/bitsnap.v1.CategoriesService/UpsertCategoryTranslation",
+      "/api/v1/bitsnap.v1.CategoriesService/DeleteCategoryTranslation",
+    ]
+  );
 });

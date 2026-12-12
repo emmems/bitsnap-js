@@ -58,10 +58,45 @@ export namespace BitsnapModels {
   ] as const;
   export type ProductSortKey = (typeof PRODUCT_SORT_KEYS)[number];
 
+  export const CategoryGroupRefSchema = z.object({
+    id: z.string(),
+    slug: z.string(),
+    name: z.string(),
+  });
+  export type CategoryGroupRef = z.infer<typeof CategoryGroupRefSchema>;
+
+  export const CATEGORY_METADATA_TYPES = [
+    "text",
+    "textarea",
+    "url",
+    "email",
+    "image",
+    "links",
+  ] as const;
+  export type CategoryMetadataFieldType =
+    (typeof CATEGORY_METADATA_TYPES)[number];
+
+  export const CategoryMetadataLinkSchema = z.object({
+    platform: z.string(),
+    url: z.string(),
+  });
+  export type CategoryMetadataLink = z.infer<typeof CategoryMetadataLinkSchema>;
+
+  export const CategoryMetadataEntrySchema = z.object({
+    key: z.string(),
+    label: z.string().optional(),
+    type: z.string() as z.ZodType<CategoryMetadataFieldType | (string & {})>,
+    value: z.union([z.string(), z.array(CategoryMetadataLinkSchema)]),
+  });
+  export type CategoryMetadataEntry = z.infer<
+    typeof CategoryMetadataEntrySchema
+  >;
+
   export const CategoryRefSchema = z.object({
     id: z.string(),
     slug: z.string(),
     name: z.string(),
+    group: CategoryGroupRefSchema.optional(),
   });
   export type CategoryRef = z.infer<typeof CategoryRefSchema>;
 
@@ -78,6 +113,10 @@ export namespace BitsnapModels {
      * `https`/`mailto` links), or `null`. Servers older than 1.11 omit it (parsed as `null`).
      */
     descriptionHtml: z.string().nullable().default(null),
+    /** Optional category group reference (`null` when ungrouped or on older servers). */
+    group: CategoryGroupRefSchema.nullable().default(null),
+    /** Optional typed custom metadata entries (`[]` when unset or on older servers). */
+    metadata: z.array(CategoryMetadataEntrySchema).default([]),
     defaultSort: z.string() as z.ZodType<ProductSortKey | (string & {})>,
     productCount: z.number(),
   });

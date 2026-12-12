@@ -90,11 +90,22 @@ const publicListSchema = zod.object({
 
 export type ProductSortKey = BitsnapModels.ProductSortKey;
 export type CategoryRef = BitsnapModels.CategoryRef;
+export type CategoryGroupRef = BitsnapModels.CategoryGroupRef;
+export type CategoryMetadataEntry = BitsnapModels.CategoryMetadataEntry;
+export type CategoryMetadataLink = BitsnapModels.CategoryMetadataLink;
+export type CategoryMetadataFieldType = BitsnapModels.CategoryMetadataFieldType;
 export type PublicCategory = BitsnapModels.PublicCategory;
 export type PublicCategoryList = BitsnapModels.PublicCategoryList;
 export type ResolvedBadge = BitsnapModels.ResolvedBadge;
 export type BadgeKey = BitsnapModels.BadgeKey;
 export type BadgeTone = BitsnapModels.BadgeTone;
+
+export type GetCategoriesOptions = {
+  /** Optional content locale (e.g. `"en"`, `"en-US"`, `"pl-PL"`). */
+  locale?: string;
+  /** Optional category group slug filter (or `"ungrouped"` for ungrouped categories). */
+  group?: string;
+};
 
 type GetProductsOptionsShape = {
   /** No effect: the public list has one row per product. Kept for compatibility. */
@@ -105,6 +116,13 @@ type GetProductsOptionsShape = {
    * or a list of up to 10 categories (OR semantics).
    */
   category?: string | readonly string[];
+  /**
+   * Filter by category groups (`{ [groupSlug]: slug | slugs[] }`):
+   * OR within each group, AND across groups and `category`.
+   */
+  categoryGroups?: Readonly<Record<string, string | readonly string[]>>;
+  /** Optional content locale (e.g. `"en"`, `"en-US"`, `"pl-PL"`). */
+  locale?: string;
   /** Product sort order. Omitted uses the category or shop default. */
   sort?: ProductSortKey;
   /** Case-insensitive product name search. */
@@ -114,6 +132,8 @@ export type GetProductsOptions = GetProductsOptionsShape;
 
 type ProductListFilters = {
   category?: string;
+  categoryGroups?: Record<string, string>;
+  locale?: string;
   sort?: ProductSortKey;
   search?: string;
 };
@@ -132,10 +152,30 @@ function normalizeCategoryOption(
   return parts.length > 0 ? parts.join(",") : undefined;
 }
 
+function normalizeCategoryGroupsOption(
+  groups: Readonly<Record<string, string | readonly string[]>> | undefined
+): Record<string, string> | undefined {
+  if (groups == null) return undefined;
+  const out: Record<string, string> = {};
+  for (const [rawKey, rawVal] of Object.entries(groups)) {
+    const key = rawKey.trim();
+    if (key === "") continue;
+    const normalized = normalizeCategoryOption(rawVal);
+    if (normalized !== undefined) {
+      out[key] = normalized;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 function normalizeProductListFilters(
-  opts?: Pick<GetProductsOptions, "category" | "sort" | "search">
+  opts?: Pick<GetProductsOptions, "category" | "categoryGroups" | "locale" | "sort" | "search">
 ): ProductListFilters {
   const category = normalizeCategoryOption(opts?.category);
+  const categoryGroups = normalizeCategoryGroupsOption(opts?.categoryGroups);
+  const localeTrimmed = opts?.locale?.trim();
+  const locale =
+    localeTrimmed != null && localeTrimmed !== "" ? localeTrimmed : undefined;
   const sortTrimmed = opts?.sort?.trim();
   const sort =
     sortTrimmed != null && sortTrimmed !== ""
@@ -146,6 +186,8 @@ function normalizeProductListFilters(
     searchTrimmed != null && searchTrimmed !== "" ? searchTrimmed : undefined;
   return {
     ...(category !== undefined ? { category } : {}),
+    ...(categoryGroups !== undefined ? { categoryGroups } : {}),
+    ...(locale !== undefined ? { locale } : {}),
     ...(sort !== undefined ? { sort } : {}),
     ...(search !== undefined ? { search } : {}),
   };
@@ -155,11 +197,16 @@ function normalizeProductListFilters(
 async function fetchPublicProducts(
   projectID: string,
   ids: string[],
-  requestInit?: RequestInit
+  requestInit?: RequestInit,
+  locale?: string
 ): Promise<BitsnapModels.Item[]> {
+  const params = new URLSearchParams({ ids: ids.join(",") });
+  if (locale != null && locale.trim() !== "") {
+    params.set("locale", locale.trim());
+  }
   const parsed = publicProductsSchema.parse(
     await publicGet(
-      `/api/integrations/${encodeURIComponent(projectID)}/public-commerce/products?ids=${encodeURIComponent(ids.join(","))}`,
+      `/api/integrations/${encodeURIComponent(projectID)}/public-commerce/products?${params.toString()}`,
       requestInit
     )
   );
@@ -197,22 +244,47 @@ export async function getProduct(
   }
 }
 
+function isCategoriesOptions(
+  value: GetCategoriesOptions | RequestInit | undefined
+): value is GetCategoriesOptions {
+  if (value == null || typeof value !== "object") return false;
+  return "locale" in value || "group" in value;
+}
+
 /**
  * Fetches storefront-visible categories of a project ordered by position
  * (public storefront endpoint, no API key required). Each category carries
- * `imageUrl` (https URL or `null`) and `descriptionHtml` (server-sanitised HTML
- * or `null`); both are `null` when the server does not send them.
+ * `imageUrl` (https URL or `null`), `descriptionHtml` (server-sanitised HTML
+ * or `null`), `group` (`CategoryGroupRef | null`) and `metadata` (`CategoryMetadataEntry[]`).
+ *
+ * Accepts optional `{ locale?, group? }` as the 2nd argument (with `requestInit`
+ * as the 3rd), or `requestInit` directly as the 2nd argument for backwards compatibility.
  */
 export async function getCategories(
   projectID: string,
+  optionsOrRequestInit?: GetCategoriesOptions | RequestInit,
   requestInit?: RequestInit
 ): Promise<PublicCategoryList> {
+  const opts = isCategoriesOptions(optionsOrRequestInit)
+    ? optionsOrRequestInit
+    : undefined;
+  const init = isCategoriesOptions(optionsOrRequestInit)
+    ? requestInit
+    : optionsOrRequestInit;
+  const params = new URLSearchParams();
+  if (opts?.locale != null && opts.locale.trim() !== "") {
+    params.set("locale", opts.locale.trim());
+  }
+  if (opts?.group != null && opts.group.trim() !== "") {
+    params.set("group", opts.group.trim());
+  }
+  const query = params.toString();
+  const path =
+    `/api/integrations/${encodeURIComponent(projectID)}/public-commerce/categories` +
+    (query ? `?${query}` : "");
   try {
     return BitsnapModels.PublicCategoryListSchema.parse(
-      await publicGet(
-        `/api/integrations/${encodeURIComponent(projectID)}/public-commerce/categories`,
-        requestInit
-      )
+      await publicGet(path, init)
     );
   } catch (error) {
     console.error("Error fetching categories:", error);
@@ -261,6 +333,12 @@ async function getPublicProducts(
       offset: String(next),
     });
     if (filters.category !== undefined) params.set("category", filters.category);
+    if (filters.categoryGroups !== undefined) {
+      for (const [groupSlug, slugs] of Object.entries(filters.categoryGroups)) {
+        params.set(`group[${groupSlug}]`, slugs);
+      }
+    }
+    if (filters.locale !== undefined) params.set("locale", filters.locale);
     if (filters.sort !== undefined) params.set("sort", filters.sort);
     if (filters.search !== undefined) params.set("search", filters.search);
     const page = publicListSchema.parse(
@@ -284,7 +362,8 @@ async function getPublicProducts(
       ...(await fetchPublicProducts(
         projectID,
         listed.slice(i, i + PUBLIC_LIST_PAGE_SIZE).map((p) => p.cartItemId ?? p.id),
-        requestInit
+        requestInit,
+        filters.locale
       ))
     );
   }
@@ -358,10 +437,11 @@ function itemFromApiProduct(product: ApiV1.Product): BitsnapModels.Item {
     })),
     ...(product.categories != null
       ? {
-          categories: product.categories.map(({ id, slug, name }) => ({
+          categories: product.categories.map(({ id, slug, name, group }) => ({
             id,
             slug,
             name,
+            ...(group != null ? { group } : {}),
           })),
         }
       : {}),
