@@ -105,6 +105,30 @@ test("updateProduct sends only the given fields; a lone priceAmount reads the cu
   });
 });
 
+test("description is mapped in getManagedProduct and forwarded in createProduct/updateProduct (including empty string)", async () => {
+  await withFetch(() => json({ product: apiProduct({ description: "Short summary" }) }), async (calls) => {
+    const product = await BitsnapBackend.getManagedProduct("project-1", "prodv2_1");
+    assert.equal(product.description, "Short summary");
+
+    await BitsnapBackend.createProduct("project-1", {
+      name: "Ebook",
+      description: "Initial summary",
+      priceAmount: 4900,
+      priceCurrency: "PLN",
+    });
+    assert.equal(calls[1].body.description, "Initial summary");
+
+    await BitsnapBackend.updateProduct("project-1", "prodv2_1", { description: "Updated summary" });
+    assert.equal(calls[2].body.description, "Updated summary");
+
+    await BitsnapBackend.updateProduct("project-1", "prodv2_1", { description: "" });
+    assert.equal(calls[3].body.description, "");
+
+    await BitsnapBackend.updateProduct("project-1", "prodv2_1", { name: "Keep desc" });
+    assert.equal("description" in calls[4].body, false);
+  });
+});
+
 test("setStock and upsertVariant read, then write with the read revision", async () => {
   await withFetch((call) => json({ product: apiProduct({ revision: call.url.endsWith("UpdateProduct") ? 5 : 4 }) }), async (calls) => {
     await BitsnapBackend.setStock("project-1", "prodv2_1", 3, { variantID: "prodv2_1_b" });

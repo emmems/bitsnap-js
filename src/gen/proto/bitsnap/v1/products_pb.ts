@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file bitsnap/v1/products.proto.
  */
 export const file_bitsnap_v1_products: GenFile = /*@__PURE__*/
-  fileDesc("ChliaXRzbmFwL3YxL3Byb2R1Y3RzLnByb3RvEgpiaXRzbmFwLnYxIn0KB1ZhcmlhbnQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIgCgVwcmljZRgDIAEoCzIRLmJpdHNuYXAudjEuTW9uZXkSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQFCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSKNAwoHUHJvZHVjdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAIgBARIfChJhdmFpbGFibGVfcXVhbnRpdHkYBSABKAVIAYgBARIOCgZpbWFnZXMYBiADKAkSJQoIdmFyaWFudHMYByADKAsyEy5iaXRzbmFwLnYxLlZhcmlhbnQSEAoIcmV2aXNpb24YCCABKAUSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoKY2F0ZWdvcmllcxgLIAMoCzIXLmJpdHNuYXAudjEuQ2F0ZWdvcnlSZWZCCAoGX3ByaWNlQhUKE19hdmFpbGFibGVfcXVhbnRpdHkifAoTTGlzdFByb2R1Y3RzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkSDQoFbGltaXQYAiABKAUSDgoGY3Vyc29yGAMgASgJEhYKDmluY2x1ZGVfZHJhZnRzGAQgASgIEhAKCGNhdGVnb3J5GAUgASgJEgwKBHNvcnQYBiABKAkiUgoUTGlzdFByb2R1Y3RzUmVzcG9uc2USJQoIcHJvZHVjdHMYASADKAsyEy5iaXRzbmFwLnYxLlByb2R1Y3QSEwoLbmV4dF9jdXJzb3IYAiABKAkiHwoRR2V0UHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkiOgoSR2V0UHJvZHVjdFJlc3BvbnNlEiQKB3Byb2R1Y3QYASABKAsyEy5iaXRzbmFwLnYxLlByb2R1Y3QiggEKDFZhcmlhbnRJbnB1dBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiAKBXByaWNlGAMgASgLMhEuYml0c25hcC52MS5Nb25leRIfChJhdmFpbGFibGVfcXVhbnRpdHkYBCABKAVIAIgBAUIVChNfYXZhaWxhYmxlX3F1YW50aXR5IuUBChRDcmVhdGVQcm9kdWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJEiAKBXByaWNlGAIgASgLMhEuYml0c25hcC52MS5Nb25leRIpCgZzdGF0dXMYAyABKA4yGS5iaXRzbmFwLnYxLlByb2R1Y3RTdGF0dXMSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQESDgoGaW1hZ2VzGAUgAygJEioKCHZhcmlhbnRzGAYgAygLMhguYml0c25hcC52MS5WYXJpYW50SW5wdXRCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSI9ChVDcmVhdGVQcm9kdWN0UmVzcG9uc2USJAoHcHJvZHVjdBgBIAEoCzITLmJpdHNuYXAudjEuUHJvZHVjdCKyAgoUVXBkYXRlUHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkSFQoIcmV2aXNpb24YAiABKAVIAIgBARIRCgRuYW1lGAMgASgJSAGIAQESJQoFcHJpY2UYBCABKAsyES5iaXRzbmFwLnYxLk1vbmV5SAKIAQESKQoGc3RhdHVzGAUgASgOMhkuYml0c25hcC52MS5Qcm9kdWN0U3RhdHVzEh8KEmF2YWlsYWJsZV9xdWFudGl0eRgGIAEoBUgDiAEBEg4KBmltYWdlcxgHIAMoCRIqCgh2YXJpYW50cxgIIAMoCzIYLmJpdHNuYXAudjEuVmFyaWFudElucHV0QgsKCV9yZXZpc2lvbkIHCgVfbmFtZUIICgZfcHJpY2VCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSI9ChVVcGRhdGVQcm9kdWN0UmVzcG9uc2USJAoHcHJvZHVjdBgBIAEoCzITLmJpdHNuYXAudjEuUHJvZHVjdCqHAQoNUHJvZHVjdFN0YXR1cxIeChpQUk9EVUNUX1NUQVRVU19VTlNQRUNJRklFRBAAEhgKFFBST0RVQ1RfU1RBVFVTX0RSQUZUEAESHgoaUFJPRFVDVF9TVEFUVVNfVU5QVUJMSVNIRUQQAhIcChhQUk9EVUNUX1NUQVRVU19QVUJMSVNIRUQQAzLdAgoPUHJvZHVjdHNTZXJ2aWNlElEKDExpc3RQcm9kdWN0cxIfLmJpdHNuYXAudjEuTGlzdFByb2R1Y3RzUmVxdWVzdBogLmJpdHNuYXAudjEuTGlzdFByb2R1Y3RzUmVzcG9uc2USSwoKR2V0UHJvZHVjdBIdLmJpdHNuYXAudjEuR2V0UHJvZHVjdFJlcXVlc3QaHi5iaXRzbmFwLnYxLkdldFByb2R1Y3RSZXNwb25zZRJUCg1DcmVhdGVQcm9kdWN0EiAuYml0c25hcC52MS5DcmVhdGVQcm9kdWN0UmVxdWVzdBohLmJpdHNuYXAudjEuQ3JlYXRlUHJvZHVjdFJlc3BvbnNlElQKDVVwZGF0ZVByb2R1Y3QSIC5iaXRzbmFwLnYxLlVwZGF0ZVByb2R1Y3RSZXF1ZXN0GiEuYml0c25hcC52MS5VcGRhdGVQcm9kdWN0UmVzcG9uc2ViBnByb3RvMw", [file_bitsnap_v1_categories, file_bitsnap_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("ChliaXRzbmFwL3YxL3Byb2R1Y3RzLnByb3RvEgpiaXRzbmFwLnYxIn0KB1ZhcmlhbnQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIgCgVwcmljZRgDIAEoCzIRLmJpdHNuYXAudjEuTW9uZXkSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQFCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSLLAwoHUHJvZHVjdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAIgBARIfChJhdmFpbGFibGVfcXVhbnRpdHkYBSABKAVIAYgBARIOCgZpbWFnZXMYBiADKAkSJQoIdmFyaWFudHMYByADKAsyEy5iaXRzbmFwLnYxLlZhcmlhbnQSEAoIcmV2aXNpb24YCCABKAUSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoKY2F0ZWdvcmllcxgLIAMoCzIXLmJpdHNuYXAudjEuQ2F0ZWdvcnlSZWYSEgoKYmFkZ2Vfa2V5cxgMIAMoCRIYCgtkZXNjcmlwdGlvbhgNIAEoCUgCiAEBQggKBl9wcmljZUIVChNfYXZhaWxhYmxlX3F1YW50aXR5Qg4KDF9kZXNjcmlwdGlvbiJ8ChNMaXN0UHJvZHVjdHNSZXF1ZXN0Eg4KBnNlYXJjaBgBIAEoCRINCgVsaW1pdBgCIAEoBRIOCgZjdXJzb3IYAyABKAkSFgoOaW5jbHVkZV9kcmFmdHMYBCABKAgSEAoIY2F0ZWdvcnkYBSABKAkSDAoEc29ydBgGIAEoCSJSChRMaXN0UHJvZHVjdHNSZXNwb25zZRIlCghwcm9kdWN0cxgBIAMoCzITLmJpdHNuYXAudjEuUHJvZHVjdBITCgtuZXh0X2N1cnNvchgCIAEoCSIfChFHZXRQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCSI6ChJHZXRQcm9kdWN0UmVzcG9uc2USJAoHcHJvZHVjdBgBIAEoCzITLmJpdHNuYXAudjEuUHJvZHVjdCKCAQoMVmFyaWFudElucHV0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIAoFcHJpY2UYAyABKAsyES5iaXRzbmFwLnYxLk1vbmV5Eh8KEmF2YWlsYWJsZV9xdWFudGl0eRgEIAEoBUgAiAEBQhUKE19hdmFpbGFibGVfcXVhbnRpdHkijwIKFENyZWF0ZVByb2R1Y3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSIAoFcHJpY2UYAiABKAsyES5iaXRzbmFwLnYxLk1vbmV5EikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIfChJhdmFpbGFibGVfcXVhbnRpdHkYBCABKAVIAIgBARIOCgZpbWFnZXMYBSADKAkSKgoIdmFyaWFudHMYBiADKAsyGC5iaXRzbmFwLnYxLlZhcmlhbnRJbnB1dBIYCgtkZXNjcmlwdGlvbhgHIAEoCUgBiAEBQhUKE19hdmFpbGFibGVfcXVhbnRpdHlCDgoMX2Rlc2NyaXB0aW9uIj0KFUNyZWF0ZVByb2R1Y3RSZXNwb25zZRIkCgdwcm9kdWN0GAEgASgLMhMuYml0c25hcC52MS5Qcm9kdWN0ItwCChRVcGRhdGVQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCRIVCghyZXZpc2lvbhgCIAEoBUgAiAEBEhEKBG5hbWUYAyABKAlIAYgBARIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAogBARIpCgZzdGF0dXMYBSABKA4yGS5iaXRzbmFwLnYxLlByb2R1Y3RTdGF0dXMSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAYgASgFSAOIAQESDgoGaW1hZ2VzGAcgAygJEioKCHZhcmlhbnRzGAggAygLMhguYml0c25hcC52MS5WYXJpYW50SW5wdXQSGAoLZGVzY3JpcHRpb24YCSABKAlIBIgBAUILCglfcmV2aXNpb25CBwoFX25hbWVCCAoGX3ByaWNlQhUKE19hdmFpbGFibGVfcXVhbnRpdHlCDgoMX2Rlc2NyaXB0aW9uIj0KFVVwZGF0ZVByb2R1Y3RSZXNwb25zZRIkCgdwcm9kdWN0GAEgASgLMhMuYml0c25hcC52MS5Qcm9kdWN0KocBCg1Qcm9kdWN0U3RhdHVzEh4KGlBST0RVQ1RfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGAoUUFJPRFVDVF9TVEFUVVNfRFJBRlQQARIeChpQUk9EVUNUX1NUQVRVU19VTlBVQkxJU0hFRBACEhwKGFBST0RVQ1RfU1RBVFVTX1BVQkxJU0hFRBADMt0CCg9Qcm9kdWN0c1NlcnZpY2USUQoMTGlzdFByb2R1Y3RzEh8uYml0c25hcC52MS5MaXN0UHJvZHVjdHNSZXF1ZXN0GiAuYml0c25hcC52MS5MaXN0UHJvZHVjdHNSZXNwb25zZRJLCgpHZXRQcm9kdWN0Eh0uYml0c25hcC52MS5HZXRQcm9kdWN0UmVxdWVzdBoeLmJpdHNuYXAudjEuR2V0UHJvZHVjdFJlc3BvbnNlElQKDUNyZWF0ZVByb2R1Y3QSIC5iaXRzbmFwLnYxLkNyZWF0ZVByb2R1Y3RSZXF1ZXN0GiEuYml0c25hcC52MS5DcmVhdGVQcm9kdWN0UmVzcG9uc2USVAoNVXBkYXRlUHJvZHVjdBIgLmJpdHNuYXAudjEuVXBkYXRlUHJvZHVjdFJlcXVlc3QaIS5iaXRzbmFwLnYxLlVwZGF0ZVByb2R1Y3RSZXNwb25zZWIGcHJvdG8z", [file_bitsnap_v1_categories, file_bitsnap_v1_common, file_google_protobuf_timestamp]);
 
 /**
  * One purchasable option of a product (a size, a licence, a tier).
@@ -182,6 +182,28 @@ export type Product = Message<"bitsnap.v1.Product"> & {
    * @generated from field: repeated bitsnap.v1.CategoryRef categories = 11;
    */
   categories: CategoryRef[];
+
+  /**
+   * Keys of the automatic badges the storefront shows on this product, highest
+   * priority first and capped like a product card (the seller's "max badges per
+   * card"): `sale`, `sold_out`, `coming_soon`, `last_pieces`, `new`. Keys only:
+   * labels depend on the buyer's language and are drawn by the storefront.
+   * Output only; no request field writes it (`UpdateProduct` leaves badges alone), and
+   * clients must ignore keys they do not know. Emitted as `[]` when there is none.
+   * Computed per call from stored stock, so the units held by open carts are
+   * not subtracted (the storefront does subtract them): `last_pieces` and
+   * `sold_out` can trail the storefront by those units.
+   *
+   * @generated from field: repeated string badge_keys = 12;
+   */
+  badgeKeys: string[];
+
+  /**
+   * Optional plain-text description of the product shown to buyers. Unset when empty.
+   *
+   * @generated from field: optional string description = 13;
+   */
+  description?: string;
 };
 
 /**
@@ -271,6 +293,28 @@ export type ProductJson = {
    * @generated from field: repeated bitsnap.v1.CategoryRef categories = 11;
    */
   categories?: CategoryRefJson[];
+
+  /**
+   * Keys of the automatic badges the storefront shows on this product, highest
+   * priority first and capped like a product card (the seller's "max badges per
+   * card"): `sale`, `sold_out`, `coming_soon`, `last_pieces`, `new`. Keys only:
+   * labels depend on the buyer's language and are drawn by the storefront.
+   * Output only; no request field writes it (`UpdateProduct` leaves badges alone), and
+   * clients must ignore keys they do not know. Emitted as `[]` when there is none.
+   * Computed per call from stored stock, so the units held by open carts are
+   * not subtracted (the storefront does subtract them): `last_pieces` and
+   * `sold_out` can trail the storefront by those units.
+   *
+   * @generated from field: repeated string badge_keys = 12;
+   */
+  badgeKeys?: string[];
+
+  /**
+   * Optional plain-text description of the product shown to buyers. Unset when empty.
+   *
+   * @generated from field: optional string description = 13;
+   */
+  description?: string;
 };
 
 /**
@@ -632,6 +676,13 @@ export type CreateProductRequest = Message<"bitsnap.v1.CreateProductRequest"> & 
    * @generated from field: repeated bitsnap.v1.VariantInput variants = 6;
    */
   variants: VariantInput[];
+
+  /**
+   * Optional plain-text description of the product shown to buyers.
+   *
+   * @generated from field: optional string description = 7;
+   */
+  description?: string;
 };
 
 /**
@@ -679,6 +730,13 @@ export type CreateProductRequestJson = {
    * @generated from field: repeated bitsnap.v1.VariantInput variants = 6;
    */
   variants?: VariantInputJson[];
+
+  /**
+   * Optional plain-text description of the product shown to buyers.
+   *
+   * @generated from field: optional string description = 7;
+   */
+  description?: string;
 };
 
 /**
@@ -780,6 +838,13 @@ export type UpdateProductRequest = Message<"bitsnap.v1.UpdateProductRequest"> & 
    * @generated from field: repeated bitsnap.v1.VariantInput variants = 8;
    */
   variants: VariantInput[];
+
+  /**
+   * New description. Leave unset to keep; pass an empty string to clear.
+   *
+   * @generated from field: optional string description = 9;
+   */
+  description?: string;
 };
 
 /**
@@ -843,6 +908,13 @@ export type UpdateProductRequestJson = {
    * @generated from field: repeated bitsnap.v1.VariantInput variants = 8;
    */
   variants?: VariantInputJson[];
+
+  /**
+   * New description. Leave unset to keep; pass an empty string to clear.
+   *
+   * @generated from field: optional string description = 9;
+   */
+  description?: string;
 };
 
 /**

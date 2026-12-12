@@ -52,6 +52,8 @@ export type Variant = {
 export type Product = {
   id: string;
   name: string;
+  /** Optional plain-text description of the product shown to buyers. Absent when unset. */
+  description?: string;
   status: ProductStatus;
   price?: Money;
   availableQuantity?: number;
@@ -98,6 +100,8 @@ export type VariantInput = {
 
 export type CreateProductRequest = {
   name: string;
+  /** Optional plain-text description of the product shown to buyers. */
+  description?: string;
   price: Money;
   /** Default: draft. */
   status?: ProductStatus;
@@ -112,6 +116,8 @@ export type UpdateProductRequest = {
   /** The revision you last read; a mismatch fails with reason `revision_conflict`. */
   revision?: number;
   name?: string;
+  /** New description. Leave unset to keep; pass an empty string to clear. */
+  description?: string;
   price?: Money;
   status?: ProductStatus;
   availableQuantity?: number;

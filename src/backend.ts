@@ -621,6 +621,7 @@ const managedVariantSchema = zod.object({
 const managedProductSchema = zod.object({
   id: zod.string(),
   name: zod.string(),
+  description: zod.string().optional(),
   status: managedStatusSchema,
   priceAmount: zod.number().nullable(),
   priceCurrency: zod.string().nullable(),
@@ -651,6 +652,7 @@ export type ProductVariantInput = {
 
 export type CreateProductInput = {
   name: string;
+  description?: string;
   priceAmount: number;
   priceCurrency: string;
   images?: string[];
@@ -695,6 +697,7 @@ function managedFromApi(product: ApiV1.Product): ManagedProduct {
   return managedProductSchema.parse({
     id: product.id,
     name: product.name,
+    ...(product.description != null ? { description: product.description } : {}),
     status: status === "UNSPECIFIED" ? "DRAFT" : status,
     priceAmount: product.price?.amount ?? null,
     priceCurrency: product.price?.currency ?? null,
@@ -752,6 +755,7 @@ export async function createProduct(
   const { product } = await apiClient(requestInit).products.create(
     {
       name: input.name,
+      ...(input.description != null ? { description: input.description } : {}),
       price: { amount: input.priceAmount, currency: input.priceCurrency },
       ...(input.status != null ? { status: statusToApi[input.status] } : {}),
       ...(input.availableQuantity != null
@@ -800,6 +804,7 @@ export async function updateProduct(
       id: productID,
       ...(patch.revision != null ? { revision: patch.revision } : {}),
       ...(patch.name != null ? { name: patch.name } : {}),
+      ...(patch.description != null ? { description: patch.description } : {}),
       ...(price != null ? { price } : {}),
       ...(patch.status != null ? { status: statusToApi[patch.status] } : {}),
       ...(patch.availableQuantity != null
