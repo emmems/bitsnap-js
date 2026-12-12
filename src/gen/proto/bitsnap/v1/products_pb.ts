@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file bitsnap/v1/products.proto.
  */
 export const file_bitsnap_v1_products: GenFile = /*@__PURE__*/
-  fileDesc("ChliaXRzbmFwL3YxL3Byb2R1Y3RzLnByb3RvEgpiaXRzbmFwLnYxIn0KB1ZhcmlhbnQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIgCgVwcmljZRgDIAEoCzIRLmJpdHNuYXAudjEuTW9uZXkSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQFCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSLLAwoHUHJvZHVjdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAIgBARIfChJhdmFpbGFibGVfcXVhbnRpdHkYBSABKAVIAYgBARIOCgZpbWFnZXMYBiADKAkSJQoIdmFyaWFudHMYByADKAsyEy5iaXRzbmFwLnYxLlZhcmlhbnQSEAoIcmV2aXNpb24YCCABKAUSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoKY2F0ZWdvcmllcxgLIAMoCzIXLmJpdHNuYXAudjEuQ2F0ZWdvcnlSZWYSEgoKYmFkZ2Vfa2V5cxgMIAMoCRIYCgtkZXNjcmlwdGlvbhgNIAEoCUgCiAEBQggKBl9wcmljZUIVChNfYXZhaWxhYmxlX3F1YW50aXR5Qg4KDF9kZXNjcmlwdGlvbiJ8ChNMaXN0UHJvZHVjdHNSZXF1ZXN0Eg4KBnNlYXJjaBgBIAEoCRINCgVsaW1pdBgCIAEoBRIOCgZjdXJzb3IYAyABKAkSFgoOaW5jbHVkZV9kcmFmdHMYBCABKAgSEAoIY2F0ZWdvcnkYBSABKAkSDAoEc29ydBgGIAEoCSJSChRMaXN0UHJvZHVjdHNSZXNwb25zZRIlCghwcm9kdWN0cxgBIAMoCzITLmJpdHNuYXAudjEuUHJvZHVjdBITCgtuZXh0X2N1cnNvchgCIAEoCSIfChFHZXRQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCSI6ChJHZXRQcm9kdWN0UmVzcG9uc2USJAoHcHJvZHVjdBgBIAEoCzITLmJpdHNuYXAudjEuUHJvZHVjdCKCAQoMVmFyaWFudElucHV0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIAoFcHJpY2UYAyABKAsyES5iaXRzbmFwLnYxLk1vbmV5Eh8KEmF2YWlsYWJsZV9xdWFudGl0eRgEIAEoBUgAiAEBQhUKE19hdmFpbGFibGVfcXVhbnRpdHkijwIKFENyZWF0ZVByb2R1Y3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSIAoFcHJpY2UYAiABKAsyES5iaXRzbmFwLnYxLk1vbmV5EikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIfChJhdmFpbGFibGVfcXVhbnRpdHkYBCABKAVIAIgBARIOCgZpbWFnZXMYBSADKAkSKgoIdmFyaWFudHMYBiADKAsyGC5iaXRzbmFwLnYxLlZhcmlhbnRJbnB1dBIYCgtkZXNjcmlwdGlvbhgHIAEoCUgBiAEBQhUKE19hdmFpbGFibGVfcXVhbnRpdHlCDgoMX2Rlc2NyaXB0aW9uIj0KFUNyZWF0ZVByb2R1Y3RSZXNwb25zZRIkCgdwcm9kdWN0GAEgASgLMhMuYml0c25hcC52MS5Qcm9kdWN0ItwCChRVcGRhdGVQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCRIVCghyZXZpc2lvbhgCIAEoBUgAiAEBEhEKBG5hbWUYAyABKAlIAYgBARIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAogBARIpCgZzdGF0dXMYBSABKA4yGS5iaXRzbmFwLnYxLlByb2R1Y3RTdGF0dXMSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAYgASgFSAOIAQESDgoGaW1hZ2VzGAcgAygJEioKCHZhcmlhbnRzGAggAygLMhguYml0c25hcC52MS5WYXJpYW50SW5wdXQSGAoLZGVzY3JpcHRpb24YCSABKAlIBIgBAUILCglfcmV2aXNpb25CBwoFX25hbWVCCAoGX3ByaWNlQhUKE19hdmFpbGFibGVfcXVhbnRpdHlCDgoMX2Rlc2NyaXB0aW9uIj0KFVVwZGF0ZVByb2R1Y3RSZXNwb25zZRIkCgdwcm9kdWN0GAEgASgLMhMuYml0c25hcC52MS5Qcm9kdWN0KocBCg1Qcm9kdWN0U3RhdHVzEh4KGlBST0RVQ1RfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGAoUUFJPRFVDVF9TVEFUVVNfRFJBRlQQARIeChpQUk9EVUNUX1NUQVRVU19VTlBVQkxJU0hFRBACEhwKGFBST0RVQ1RfU1RBVFVTX1BVQkxJU0hFRBADMt0CCg9Qcm9kdWN0c1NlcnZpY2USUQoMTGlzdFByb2R1Y3RzEh8uYml0c25hcC52MS5MaXN0UHJvZHVjdHNSZXF1ZXN0GiAuYml0c25hcC52MS5MaXN0UHJvZHVjdHNSZXNwb25zZRJLCgpHZXRQcm9kdWN0Eh0uYml0c25hcC52MS5HZXRQcm9kdWN0UmVxdWVzdBoeLmJpdHNuYXAudjEuR2V0UHJvZHVjdFJlc3BvbnNlElQKDUNyZWF0ZVByb2R1Y3QSIC5iaXRzbmFwLnYxLkNyZWF0ZVByb2R1Y3RSZXF1ZXN0GiEuYml0c25hcC52MS5DcmVhdGVQcm9kdWN0UmVzcG9uc2USVAoNVXBkYXRlUHJvZHVjdBIgLmJpdHNuYXAudjEuVXBkYXRlUHJvZHVjdFJlcXVlc3QaIS5iaXRzbmFwLnYxLlVwZGF0ZVByb2R1Y3RSZXNwb25zZWIGcHJvdG8z", [file_bitsnap_v1_categories, file_bitsnap_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("ChliaXRzbmFwL3YxL3Byb2R1Y3RzLnByb3RvEgpiaXRzbmFwLnYxIn0KB1ZhcmlhbnQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIgCgVwcmljZRgDIAEoCzIRLmJpdHNuYXAudjEuTW9uZXkSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAQgASgFSACIAQFCFQoTX2F2YWlsYWJsZV9xdWFudGl0eSLjAwoHUHJvZHVjdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAIgBARIfChJhdmFpbGFibGVfcXVhbnRpdHkYBSABKAVIAYgBARIOCgZpbWFnZXMYBiADKAkSJQoIdmFyaWFudHMYByADKAsyEy5iaXRzbmFwLnYxLlZhcmlhbnQSEAoIcmV2aXNpb24YCCABKAUSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoKY2F0ZWdvcmllcxgLIAMoCzIXLmJpdHNuYXAudjEuQ2F0ZWdvcnlSZWYSEgoKYmFkZ2Vfa2V5cxgMIAMoCRIYCgtkZXNjcmlwdGlvbhgNIAEoCUgCiAEBEhYKDmlzX2RlbGl2ZXJhYmxlGA4gASgIQggKBl9wcmljZUIVChNfYXZhaWxhYmxlX3F1YW50aXR5Qg4KDF9kZXNjcmlwdGlvbiJ8ChNMaXN0UHJvZHVjdHNSZXF1ZXN0Eg4KBnNlYXJjaBgBIAEoCRINCgVsaW1pdBgCIAEoBRIOCgZjdXJzb3IYAyABKAkSFgoOaW5jbHVkZV9kcmFmdHMYBCABKAgSEAoIY2F0ZWdvcnkYBSABKAkSDAoEc29ydBgGIAEoCSJSChRMaXN0UHJvZHVjdHNSZXNwb25zZRIlCghwcm9kdWN0cxgBIAMoCzITLmJpdHNuYXAudjEuUHJvZHVjdBITCgtuZXh0X2N1cnNvchgCIAEoCSIfChFHZXRQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCSI6ChJHZXRQcm9kdWN0UmVzcG9uc2USJAoHcHJvZHVjdBgBIAEoCzITLmJpdHNuYXAudjEuUHJvZHVjdCKCAQoMVmFyaWFudElucHV0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIAoFcHJpY2UYAyABKAsyES5iaXRzbmFwLnYxLk1vbmV5Eh8KEmF2YWlsYWJsZV9xdWFudGl0eRgEIAEoBUgAiAEBQhUKE19hdmFpbGFibGVfcXVhbnRpdHkivwIKFENyZWF0ZVByb2R1Y3RSZXF1ZXN0EgwKBG5hbWUYASABKAkSIAoFcHJpY2UYAiABKAsyES5iaXRzbmFwLnYxLk1vbmV5EikKBnN0YXR1cxgDIAEoDjIZLmJpdHNuYXAudjEuUHJvZHVjdFN0YXR1cxIfChJhdmFpbGFibGVfcXVhbnRpdHkYBCABKAVIAIgBARIOCgZpbWFnZXMYBSADKAkSKgoIdmFyaWFudHMYBiADKAsyGC5iaXRzbmFwLnYxLlZhcmlhbnRJbnB1dBIYCgtkZXNjcmlwdGlvbhgHIAEoCUgBiAEBEhsKDmlzX2RlbGl2ZXJhYmxlGAggASgISAKIAQFCFQoTX2F2YWlsYWJsZV9xdWFudGl0eUIOCgxfZGVzY3JpcHRpb25CEQoPX2lzX2RlbGl2ZXJhYmxlIj0KFUNyZWF0ZVByb2R1Y3RSZXNwb25zZRIkCgdwcm9kdWN0GAEgASgLMhMuYml0c25hcC52MS5Qcm9kdWN0IowDChRVcGRhdGVQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCRIVCghyZXZpc2lvbhgCIAEoBUgAiAEBEhEKBG5hbWUYAyABKAlIAYgBARIlCgVwcmljZRgEIAEoCzIRLmJpdHNuYXAudjEuTW9uZXlIAogBARIpCgZzdGF0dXMYBSABKA4yGS5iaXRzbmFwLnYxLlByb2R1Y3RTdGF0dXMSHwoSYXZhaWxhYmxlX3F1YW50aXR5GAYgASgFSAOIAQESDgoGaW1hZ2VzGAcgAygJEioKCHZhcmlhbnRzGAggAygLMhguYml0c25hcC52MS5WYXJpYW50SW5wdXQSGAoLZGVzY3JpcHRpb24YCSABKAlIBIgBARIbCg5pc19kZWxpdmVyYWJsZRgKIAEoCEgFiAEBQgsKCV9yZXZpc2lvbkIHCgVfbmFtZUIICgZfcHJpY2VCFQoTX2F2YWlsYWJsZV9xdWFudGl0eUIOCgxfZGVzY3JpcHRpb25CEQoPX2lzX2RlbGl2ZXJhYmxlIj0KFVVwZGF0ZVByb2R1Y3RSZXNwb25zZRIkCgdwcm9kdWN0GAEgASgLMhMuYml0c25hcC52MS5Qcm9kdWN0KocBCg1Qcm9kdWN0U3RhdHVzEh4KGlBST0RVQ1RfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGAoUUFJPRFVDVF9TVEFUVVNfRFJBRlQQARIeChpQUk9EVUNUX1NUQVRVU19VTlBVQkxJU0hFRBACEhwKGFBST0RVQ1RfU1RBVFVTX1BVQkxJU0hFRBADMt0CCg9Qcm9kdWN0c1NlcnZpY2USUQoMTGlzdFByb2R1Y3RzEh8uYml0c25hcC52MS5MaXN0UHJvZHVjdHNSZXF1ZXN0GiAuYml0c25hcC52MS5MaXN0UHJvZHVjdHNSZXNwb25zZRJLCgpHZXRQcm9kdWN0Eh0uYml0c25hcC52MS5HZXRQcm9kdWN0UmVxdWVzdBoeLmJpdHNuYXAudjEuR2V0UHJvZHVjdFJlc3BvbnNlElQKDUNyZWF0ZVByb2R1Y3QSIC5iaXRzbmFwLnYxLkNyZWF0ZVByb2R1Y3RSZXF1ZXN0GiEuYml0c25hcC52MS5DcmVhdGVQcm9kdWN0UmVzcG9uc2USVAoNVXBkYXRlUHJvZHVjdBIgLmJpdHNuYXAudjEuVXBkYXRlUHJvZHVjdFJlcXVlc3QaIS5iaXRzbmFwLnYxLlVwZGF0ZVByb2R1Y3RSZXNwb25zZWIGcHJvdG8z", [file_bitsnap_v1_categories, file_bitsnap_v1_common, file_google_protobuf_timestamp]);
 
 /**
  * One purchasable option of a product (a size, a licence, a tier).
@@ -204,6 +204,13 @@ export type Product = Message<"bitsnap.v1.Product"> & {
    * @generated from field: optional string description = 13;
    */
   description?: string;
+
+  /**
+   * Whether this is a physical product that requires shipping.
+   *
+   * @generated from field: bool is_deliverable = 14;
+   */
+  isDeliverable: boolean;
 };
 
 /**
@@ -315,6 +322,13 @@ export type ProductJson = {
    * @generated from field: optional string description = 13;
    */
   description?: string;
+
+  /**
+   * Whether this is a physical product that requires shipping.
+   *
+   * @generated from field: bool is_deliverable = 14;
+   */
+  isDeliverable?: boolean;
 };
 
 /**
@@ -683,6 +697,13 @@ export type CreateProductRequest = Message<"bitsnap.v1.CreateProductRequest"> & 
    * @generated from field: optional string description = 7;
    */
   description?: string;
+
+  /**
+   * Whether this is a physical product that requires shipping. Defaults to false.
+   *
+   * @generated from field: optional bool is_deliverable = 8;
+   */
+  isDeliverable?: boolean;
 };
 
 /**
@@ -737,6 +758,13 @@ export type CreateProductRequestJson = {
    * @generated from field: optional string description = 7;
    */
   description?: string;
+
+  /**
+   * Whether this is a physical product that requires shipping. Defaults to false.
+   *
+   * @generated from field: optional bool is_deliverable = 8;
+   */
+  isDeliverable?: boolean;
 };
 
 /**
@@ -845,6 +873,13 @@ export type UpdateProductRequest = Message<"bitsnap.v1.UpdateProductRequest"> & 
    * @generated from field: optional string description = 9;
    */
   description?: string;
+
+  /**
+   * Whether this is a physical product that requires shipping. Leave unset to keep.
+   *
+   * @generated from field: optional bool is_deliverable = 10;
+   */
+  isDeliverable?: boolean;
 };
 
 /**
@@ -915,6 +950,13 @@ export type UpdateProductRequestJson = {
    * @generated from field: optional string description = 9;
    */
   description?: string;
+
+  /**
+   * Whether this is a physical product that requires shipping. Leave unset to keep.
+   *
+   * @generated from field: optional bool is_deliverable = 10;
+   */
+  isDeliverable?: boolean;
 };
 
 /**

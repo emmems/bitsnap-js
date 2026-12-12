@@ -682,6 +682,7 @@ const managedProductSchema = zod.object({
   availableQuantity: zod.number().nullable(),
   images: zod.array(zod.string()),
   variants: zod.array(managedVariantSchema),
+  isDeliverable: zod.boolean().optional(),
   revision: zod.number(),
 });
 
@@ -713,6 +714,7 @@ export type CreateProductInput = {
   availableQuantity?: number;
   status?: ManagedProductStatus;
   variants?: ProductVariantInput[];
+  isDeliverable?: boolean;
 };
 
 export type UpdateProductInput = Partial<CreateProductInput> & {
@@ -757,6 +759,7 @@ function managedFromApi(product: ApiV1.Product): ManagedProduct {
     priceCurrency: product.price?.currency ?? null,
     availableQuantity: product.availableQuantity ?? null,
     images: product.images,
+    ...(product.isDeliverable != null ? { isDeliverable: product.isDeliverable } : {}),
     variants: product.variants.map((variant) => ({
       id: variant.id,
       name: variant.name,
@@ -819,6 +822,7 @@ export async function createProduct(
       ...(input.variants != null
         ? { variants: input.variants.map(variantToApi) }
         : {}),
+      ...(input.isDeliverable != null ? { isDeliverable: input.isDeliverable } : {}),
     },
     { signal: requestInit?.signal ?? undefined }
   );
@@ -868,6 +872,7 @@ export async function updateProduct(
       ...(patch.variants != null
         ? { variants: patch.variants.map(variantToApi) }
         : {}),
+      ...(patch.isDeliverable != null ? { isDeliverable: patch.isDeliverable } : {}),
     },
     { signal }
   );

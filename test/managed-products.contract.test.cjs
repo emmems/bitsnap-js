@@ -129,6 +129,27 @@ test("description is mapped in getManagedProduct and forwarded in createProduct/
   });
 });
 
+test("isDeliverable is mapped in getManagedProduct and forwarded in createProduct/updateProduct", async () => {
+  await withFetch(() => json({ product: apiProduct({ isDeliverable: true }) }), async (calls) => {
+    const product = await BitsnapBackend.getManagedProduct("project-1", "prodv2_1");
+    assert.equal(product.isDeliverable, true);
+
+    await BitsnapBackend.createProduct("project-1", {
+      name: "Shirt",
+      priceAmount: 9900,
+      priceCurrency: "PLN",
+      isDeliverable: true,
+    });
+    assert.equal(calls[1].body.isDeliverable, true);
+
+    await BitsnapBackend.updateProduct("project-1", "prodv2_1", { isDeliverable: false });
+    assert.equal(calls[2].body.isDeliverable, false);
+
+    await BitsnapBackend.updateProduct("project-1", "prodv2_1", { name: "Keep deliverable" });
+    assert.equal("isDeliverable" in calls[3].body, false);
+  });
+});
+
 test("setStock and upsertVariant read, then write with the read revision", async () => {
   await withFetch((call) => json({ product: apiProduct({ revision: call.url.endsWith("UpdateProduct") ? 5 : 4 }) }), async (calls) => {
     await BitsnapBackend.setStock("project-1", "prodv2_1", 3, { variantID: "prodv2_1_b" });

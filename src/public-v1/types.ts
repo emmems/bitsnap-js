@@ -65,6 +65,8 @@ export type Product = {
   updatedAt?: string;
   /** Categories the product belongs to, ordered by category position. Absent on older servers. */
   categories?: CategoryRef[];
+  /** Whether this is a physical product that requires shipping. Absent on older servers. */
+  isDeliverable?: boolean;
 };
 
 export type ListProductsRequest = {
@@ -108,6 +110,8 @@ export type CreateProductRequest = {
   availableQuantity?: number;
   images?: string[];
   variants?: VariantInput[];
+  /** Whether this is a physical product that requires shipping. Defaults to false. */
+  isDeliverable?: boolean;
 };
 export type CreateProductResponse = { product: Product };
 
@@ -125,6 +129,8 @@ export type UpdateProductRequest = {
   images?: string[];
   /** Replaces all variants when not empty; unlisted variants are removed. */
   variants?: VariantInput[];
+  /** Whether this is a physical product that requires shipping. Omit to keep. */
+  isDeliverable?: boolean;
 };
 export type UpdateProductResponse = { product: Product };
 
