@@ -34,6 +34,7 @@ It uses modern libraries like:
 - Fetches product details from Bitsnap
 - Retrieves product lists with pagination, category filtering, sorting and search
 - Lists storefront-visible product categories (`BitsnapBackend.getCategories`)
+- Reads published reviews of the whole shop or of one product (`BitsnapBackend.getShopTestimonials`, `getProductTestimonials`)
 - Handles product variants
 - Supports product availability notifications
 
@@ -656,6 +657,63 @@ for (const category of categories) {
   console.log(category.slug, category.name, category.productCount, category.defaultSort);
 }
 ```
+
+#### `BitsnapBackend.getShopTestimonials(projectID, options?, requestInit?)` (1.15.0)
+
+```ts
+getShopTestimonials(
+  projectID: string,
+  options?: { rating?: number; limit?: number; offset?: number },
+  requestInit?: RequestInit,
+): Promise<BitsnapBackend.TestimonialsPage>
+
+getProductTestimonials(
+  projectID: string,
+  productID: string,
+  options?: { rating?: number; limit?: number; offset?: number },
+  requestInit?: RequestInit,
+): Promise<BitsnapBackend.TestimonialsPage>
+```
+
+Published reviews, newest first, from the public storefront endpoint (no API key).
+`getShopTestimonials` returns the reviews of the whole shop (useful when every item is
+one of a kind); `getProductTestimonials` only one product's (parent, variant, bare or
+`prodv2_` IDs all match). `limit` is 1-100 (default 20); `rating` keeps only reviews
+with that star rating, while `summary` always covers every rating.
+
+```ts
+type TestimonialsPage = {
+  testimonials: {
+    id: string;
+    customerName: string;      // "Anonim" when isAnonymous: never the real name
+    isAnonymous: boolean;
+    photoUrl?: string;         // legacy author photo (never for anonymous reviews)
+    images: string[];          // the buyer's photos
+    rating: number;            // 1-5 (0 on legacy unrated reviews)
+    message: string;
+    createdAt: string;         // ISO 8601
+    verifiedPurchase: boolean;
+    reviewedProducts: { productId: string; productName: string; productImageUrl?: string }[];
+    reply?: { message: string; authorName: string; createdAt: string; updatedAt?: string };
+  }[];
+  totalCount: number;          // reviews matching the filter, for pagination
+  summary: { count: number; averageRating?: number; countsByRating: { rating: number; count: number }[] };
+};
+```
+
+```ts
+import { BitsnapBackend } from "bitsnap-js/backend";
+
+// Next.js server component: cache for 5 minutes.
+const page = await BitsnapBackend.getShopTestimonials(
+  process.env.BITSNAP_PROJECT_ID!,
+  { limit: 6 },
+  { next: { revalidate: 300 } } as RequestInit,
+);
+// Pass `page` to bitsnap-react's <ShopTestimonials initialData={page} /> for SSR without a flash.
+```
+
+A non-2xx answer throws `BitsnapApiError` (400 bad input, 429 rate limited).
 
 ### Notification Methods
 

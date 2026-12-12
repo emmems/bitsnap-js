@@ -46,6 +46,14 @@ as its fifth argument (`categoryGroups` filters AND across groups, OR within eac
 categories (each with `imageUrl`, server-sanitised `descriptionHtml`, `group` and typed `metadata`), and `getProduct(projectID, id)` returns its product at `result?.data.result`.
 `getProducts` items may carry `badges` (`{ key, label, tone, kind }[]`, unknown strings possible) and `compareAtPrice`; draw a `sale` badge only next to the 30-day lowest price (`compareAtPrice`), never alone (Omnibus). `getProduct` has neither. Only `getProducts` sets them (not with `includeDrafts`, which uses the API v1 path); `compareAtPrice` pairs with `price`, and `sale` is dropped when the card and details prices differ.
 
+## Show the shop's reviews
+
+`BitsnapBackend.getShopTestimonials(projectID, { limit?, offset?, rating? }, requestInit?)`
+(whole shop) and `getProductTestimonials(projectID, productID, options?, requestInit?)`
+return `{ testimonials, totalCount, summary }` without an API key. When `isAnonymous`,
+show a localized "Anonymous" label, never look for a name. Pass the page to
+bitsnap-react `<ShopTestimonials initialData={…} />` for SSR.
+
 ## Call the public API (products, orders, checkout, test payments)
 
 ```ts

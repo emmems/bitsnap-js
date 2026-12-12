@@ -127,6 +127,59 @@ export namespace BitsnapModels {
   });
   export type PublicCategoryList = z.infer<typeof PublicCategoryListSchema>;
 
+  /** A product a buyer bought and reviewed. */
+  export const ReviewedProductSchema = z.object({
+    productId: z.string(),
+    productName: z.string().catch(""),
+    productImageUrl: z.string().optional().catch(undefined),
+  });
+  export type ReviewedProduct = z.infer<typeof ReviewedProductSchema>;
+
+  /** The shop's public answer to a review. Dates are ISO 8601 strings. */
+  export const TestimonialReplySchema = z.object({
+    message: z.string(),
+    authorName: z.string().catch(""),
+    createdAt: z.string(),
+    updatedAt: z.string().optional(),
+  });
+  export type TestimonialReply = z.infer<typeof TestimonialReplySchema>;
+
+  /**
+   * A published review. When `isAnonymous`, `customerName` is "Anonim" and
+   * never the buyer's real name; render your own localized label instead.
+   * `images` are the buyer's photos (a legacy author photo first when present).
+   */
+  export const TestimonialSchema = z.object({
+    id: z.string(),
+    customerName: z.string().catch(""),
+    isAnonymous: z.boolean().catch(false),
+    photoUrl: z.string().optional().catch(undefined),
+    images: z.array(z.string()).catch([]),
+    rating: z.number(),
+    message: z.string(),
+    createdAt: z.string(),
+    verifiedPurchase: z.boolean().catch(false),
+    reviewedProducts: z.array(ReviewedProductSchema).catch([]),
+    reply: TestimonialReplySchema.optional().catch(undefined),
+  });
+  export type Testimonial = z.infer<typeof TestimonialSchema>;
+
+  /** Rating statistics: only 1-5 ratings count; they ignore the `rating` filter. */
+  export const TestimonialSummarySchema = z.object({
+    count: z.number(),
+    averageRating: z.number().optional(),
+    countsByRating: z.array(z.object({ rating: z.number(), count: z.number() })).catch([]),
+  });
+  export type TestimonialSummary = z.infer<typeof TestimonialSummarySchema>;
+
+  /** A page of reviews: `totalCount` counts every review matching the filter. */
+  export const TestimonialsPageSchema = z.object({
+    testimonials: z.array(TestimonialSchema),
+    totalCount: z.number(),
+    summary: TestimonialSummarySchema,
+  });
+  export type TestimonialsPage = z.infer<typeof TestimonialsPageSchema>;
+
   /** Badge keys known to this SDK version. A newer server may send others. */
   export type BadgeKey =
     | "sale"

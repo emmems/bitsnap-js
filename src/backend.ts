@@ -292,6 +292,60 @@ export async function getCategories(
   }
 }
 
+export type GetTestimonialsOptions = {
+  /** Only reviews with this star rating (1-5). The summary still covers all ratings. */
+  rating?: number;
+  /** Page size, 1-100 (default 20). */
+  limit?: number;
+  /** Reviews to skip (default 0). */
+  offset?: number;
+};
+
+async function getTestimonialsPage(
+  projectID: string,
+  product: string | undefined,
+  options: GetTestimonialsOptions = {},
+  requestInit?: RequestInit
+): Promise<BitsnapModels.TestimonialsPage> {
+  const params = new URLSearchParams();
+  if (product != null) params.set("product", product);
+  if (options.rating != null) params.set("rating", String(options.rating));
+  if (options.limit != null) params.set("limit", String(Math.trunc(options.limit)));
+  if (options.offset != null) params.set("offset", String(Math.trunc(options.offset)));
+  const query = params.toString();
+  const path =
+    `/api/integrations/${encodeURIComponent(projectID)}/public-commerce/testimonials` +
+    (query ? `?${query}` : "");
+  return BitsnapModels.TestimonialsPageSchema.parse(await publicGet(path, requestInit));
+}
+
+/**
+ * Published reviews of the whole shop (every product), newest first, with the
+ * rating summary. Public endpoint: no API key. Pass Next.js caching through
+ * `requestInit`, e.g. `{ next: { revalidate: 300 } }`. Throws `BitsnapApiError`
+ * on a non-2xx answer (400 bad input, 429 rate limited).
+ */
+export async function getShopTestimonials(
+  projectID: string,
+  options?: GetTestimonialsOptions,
+  requestInit?: RequestInit
+): Promise<BitsnapModels.TestimonialsPage> {
+  return getTestimonialsPage(projectID, undefined, options, requestInit);
+}
+
+/**
+ * Published reviews of one product (parent, variant, bare or `prodv2_` IDs all
+ * match), with the same shape and rules as `getShopTestimonials`.
+ */
+export async function getProductTestimonials(
+  projectID: string,
+  productID: string,
+  options?: GetTestimonialsOptions,
+  requestInit?: RequestInit
+): Promise<BitsnapModels.TestimonialsPage> {
+  return getTestimonialsPage(projectID, productID, options, requestInit);
+}
+
 /** The storefront page size limit of `public-commerce/product-list`. */
 const PUBLIC_LIST_PAGE_SIZE = 48;
 
@@ -940,6 +994,8 @@ export const BitsnapBackend = {
   getProduct,
   getProducts,
   getCategories,
+  getShopTestimonials,
+  getProductTestimonials,
   sendNotification,
   notifyProductAvailability,
   getManagedProduct,
@@ -959,6 +1015,12 @@ export namespace BitsnapBackend {
   export type ResolvedBadge = BitsnapModels.ResolvedBadge;
   export type BadgeKey = BitsnapModels.BadgeKey;
   export type BadgeTone = BitsnapModels.BadgeTone;
+  export type GetTestimonialsOptions = import("./backend").GetTestimonialsOptions;
+  export type Testimonial = BitsnapModels.Testimonial;
+  export type TestimonialReply = BitsnapModels.TestimonialReply;
+  export type ReviewedProduct = BitsnapModels.ReviewedProduct;
+  export type TestimonialSummary = BitsnapModels.TestimonialSummary;
+  export type TestimonialsPage = BitsnapModels.TestimonialsPage;
   export type NotificationRequest = zod.infer<typeof notificationRequestSchema>;
   export type ManagedProduct = zod.infer<typeof managedProductSchema>;
   export type ManagedProductVariant = zod.infer<typeof managedVariantSchema>;
