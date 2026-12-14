@@ -731,8 +731,19 @@ The shop's Google Business Profile reviews, newest first, from the public endpoi
 `RangeError` before a request is made. There is no rating filter and no sorting: Google
 policy forbids manipulating reviews. Resolves to `null` when there is nothing to show
 (feature off, shop not connected, display switched off, no sync yet, copy older than
-30 days). A non-2xx answer throws `BitsnapApiError` (400, 429). Dates are ISO 8601
-strings, as for testimonials.
+30 days). A non-2xx answer throws `BitsnapApiError` (400 bad input, 429 rate limited,
+500 server error); a body that does not match the expected shape throws a `ZodError`.
+`mapsUri` and `authorPhotoUrl` that are not `https:` URLs become `null`. Dates are ISO
+8601 strings, as for testimonials.
+
+Caching: data kept on a server-rendered or static page must be revalidated (for example
+every 300 s, at most daily). Otherwise reviews stay visible after the seller switches the
+display off or disconnects Google, and a copy must never outlive the 30-day limit. The
+heading or attribution you render must keep the word "Google".
+
+Browser use: a browser call needs the site's origin to be one of the project's CORS hosts,
+see "Embedding on your own site (CORS)" in the bitsnap-react README. Server-side calls
+(`getGoogleReviews`) are not affected.
 
 ```ts
 type GoogleReviews = {

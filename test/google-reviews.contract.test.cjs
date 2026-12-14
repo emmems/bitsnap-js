@@ -101,3 +101,16 @@ test("a refused request throws BitsnapApiError with the status", async () => {
     await assert.rejects(BitsnapBackend.getGoogleReviews("p"), (e) => e instanceof BitsnapApiError && e.status === 400);
   });
 });
+
+test("non-https mapsUri and authorPhotoUrl become null", async () => {
+  const bad = structuredClone(body);
+  bad.googleReviews.mapsUri = "http://maps.google.com/?cid=1";
+  bad.googleReviews.reviews[0].authorPhotoUrl = "javascript:alert(1)";
+  bad.googleReviews.reviews[1].authorPhotoUrl = "http://lh3.googleusercontent.com/x";
+  await withFetch(() => json(bad), async () => {
+    const result = await BitsnapBackend.getGoogleReviews("p");
+    assert.equal(result.mapsUri, null);
+    assert.equal(result.reviews[0].authorPhotoUrl, null);
+    assert.equal(result.reviews[1].authorPhotoUrl, null);
+  });
+});

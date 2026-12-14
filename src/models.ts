@@ -195,7 +195,7 @@ export namespace BitsnapModels {
   export const GoogleReviewSchema = z.object({
     reviewID: z.string(),
     authorName: z.string().catch(""),
-    authorPhotoUrl: z.string().nullable().catch(null),
+    authorPhotoUrl: z.string().refine((u) => { try { return new URL(u).protocol === "https:"; } catch { return false; } }).nullable().catch(null),
     isAnonymous: z.boolean().catch(false),
     starRating: z.number(),
     comment: z.string().catch(""),
@@ -208,7 +208,7 @@ export namespace BitsnapModels {
   /** The shop's Google Business Profile reviews (never merge with testimonials). */
   export const GoogleReviewsSchema = z.object({
     locationTitle: z.string().catch(""),
-    mapsUri: z.string().nullable().catch(null),
+    mapsUri: z.string().refine((u) => { try { return new URL(u).protocol === "https:"; } catch { return false; } }).nullable().catch(null),
     averageRating: z.number().nullable().catch(null),
     totalReviewCount: z.number().nullable().catch(null),
     fetchedAt: z.string(),
