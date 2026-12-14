@@ -180,6 +180,46 @@ export namespace BitsnapModels {
   });
   export type TestimonialsPage = z.infer<typeof TestimonialsPageSchema>;
 
+  /** The owner's reply to a Google review. `updateTime` is ISO 8601. */
+  export const GoogleReviewReplySchema = z.object({
+    comment: z.string().catch(""),
+    updateTime: z.string(),
+  });
+  export type GoogleReviewReply = z.infer<typeof GoogleReviewReplySchema>;
+
+  /**
+   * One Google review. Dates are ISO 8601 strings (as for testimonials).
+   * When `isAnonymous`, `authorName` is "" and there is no photo: render your
+   * own localized "Anonymous" label. `comment` may be "" (rating only).
+   */
+  export const GoogleReviewSchema = z.object({
+    reviewID: z.string(),
+    authorName: z.string().catch(""),
+    authorPhotoUrl: z.string().refine((u) => { try { return new URL(u).protocol === "https:"; } catch { return false; } }).nullable().catch(null),
+    isAnonymous: z.boolean().catch(false),
+    starRating: z.number(),
+    comment: z.string().catch(""),
+    createTime: z.string(),
+    updateTime: z.string(),
+    reply: GoogleReviewReplySchema.nullable().catch(null),
+  });
+  export type GoogleReview = z.infer<typeof GoogleReviewSchema>;
+
+  /** The shop's Google Business Profile reviews (never merge with testimonials). */
+  export const GoogleReviewsSchema = z.object({
+    locationTitle: z.string().catch(""),
+    mapsUri: z.string().refine((u) => { try { return new URL(u).protocol === "https:"; } catch { return false; } }).nullable().catch(null),
+    averageRating: z.number().nullable().catch(null),
+    totalReviewCount: z.number().nullable().catch(null),
+    fetchedAt: z.string(),
+    reviews: z.array(GoogleReviewSchema),
+  });
+  export type GoogleReviews = z.infer<typeof GoogleReviewsSchema>;
+
+  export const GoogleReviewsResponseSchema = z.object({
+    googleReviews: GoogleReviewsSchema.nullable(),
+  });
+
   /** Badge keys known to this SDK version. A newer server may send others. */
   export type BadgeKey =
     | "sale"

@@ -54,6 +54,12 @@ return `{ testimonials, totalCount, summary }` without an API key. When `isAnony
 show a localized "Anonymous" label, never look for a name. Pass the page to
 bitsnap-react `<ShopTestimonials initialData={…} />` for SSR.
 
+`BitsnapBackend.getGoogleReviews(projectID, { limit? }, requestInit?)` returns the shop's
+Google reviews (`limit` 1-50, else `RangeError`) or `null`: render nothing on `null`.
+Show them in their own block, never merged with the shop's reviews or averages, with
+"Opinie z Google" attribution and a link to `mapsUri`; no filtering, no schema.org;
+anonymous reviews have no name or photo (show "Anonymous").
+
 ## Call the public API (products, orders, checkout, test payments)
 
 ```ts

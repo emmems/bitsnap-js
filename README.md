@@ -35,6 +35,7 @@ It uses modern libraries like:
 - Retrieves product lists with pagination, category filtering, sorting and search
 - Lists storefront-visible product categories (`BitsnapBackend.getCategories`)
 - Reads published reviews of the whole shop or of one product (`BitsnapBackend.getShopTestimonials`, `getProductTestimonials`)
+- Reads the shop's Google Business Profile reviews (`BitsnapBackend.getGoogleReviews`)
 - Handles product variants
 - Supports product availability notifications
 
@@ -714,6 +715,86 @@ const page = await BitsnapBackend.getShopTestimonials(
 ```
 
 A non-2xx answer throws `BitsnapApiError` (400 bad input, 429 rate limited).
+
+#### `BitsnapBackend.getGoogleReviews(projectID, options?, requestInit?)` (1.17.0)
+
+```ts
+getGoogleReviews(
+  projectID: string,
+  options?: { limit?: number },
+  requestInit?: RequestInit,
+): Promise<BitsnapBackend.GoogleReviews | null>
+```
+
+The shop's Google Business Profile reviews, newest first, from the public endpoint
+(no API key). `limit` is an integer 1-50 (server default 10); anything else throws a
+`RangeError` before a request is made. There is no rating filter and no sorting: Google
+policy forbids manipulating reviews. Resolves to `null` when there is nothing to show
+(feature off, shop not connected, display switched off, no sync yet, copy older than
+30 days). A non-2xx answer throws `BitsnapApiError` (400 bad input, 429 rate limited,
+500 server error); a body that does not match the expected shape throws a `ZodError`.
+`mapsUri` and `authorPhotoUrl` that are not `https:` URLs become `null`. Dates are ISO
+8601 strings, as for testimonials.
+
+Caching: data kept on a server-rendered or static page must be revalidated (for example
+every 300 s, at most daily). Otherwise reviews stay visible after the seller switches the
+display off or disconnects Google, and a copy must never outlive the 30-day limit. The
+heading or attribution you render must keep the word "Google".
+
+Browser use: a browser call needs the site's origin to be one of the project's CORS hosts,
+see "Embedding on your own site (CORS)" in the bitsnap-react README. Server-side calls
+(`getGoogleReviews`) are not affected.
+
+```ts
+type GoogleReviews = {
+  locationTitle: string;
+  mapsUri: string | null;          // https only
+  averageRating: number | null;
+  totalReviewCount: number | null;
+  fetchedAt: string;               // ISO 8601
+  reviews: {
+    reviewID: string;
+    authorName: string;            // "" when anonymous
+    authorPhotoUrl: string | null; // https only
+    isAnonymous: boolean;
+    starRating: number;            // 1-5
+    comment: string;               // may be "" (rating only)
+    createTime: string;            // ISO 8601
+    updateTime: string;            // ISO 8601
+    reply: { comment: string; updateTime: string } | null;
+  }[];
+};
+```
+
+```ts
+import { BitsnapBackend } from "bitsnap-js/backend";
+
+const google = await BitsnapBackend.getGoogleReviews(
+  process.env.BITSNAP_PROJECT_ID!,
+  { limit: 6 },
+  { next: { revalidate: 300 } } as RequestInit,
+);
+if (google) {
+  // render the block described below
+}
+```
+
+Display rules (Google Business Profile policy):
+
+- Show them in a separate block, never mixed with Bitsnap's own reviews and never merged
+  into one average.
+- Show visible Google attribution ("Opinie z Google" / "Google reviews") and, when
+  `mapsUri` is present, a link ("Zobacz w Google" / "View on Google") that opens in a new
+  tab with `rel="noopener noreferrer"`.
+- Do not imitate Google's UI; text attribution is enough (do not use Google's logo unless
+  you follow Google's brand rules).
+- Add no schema.org / JSON-LD / `AggregateRating` markup for these reviews.
+- Show every review you receive: no filtering by rating, no reordering.
+- Author photos: `referrerPolicy="no-referrer"` and `loading="lazy"`. For an anonymous
+  review show no name and no photo, only a localized "Anonim" / "Anonymous".
+- Give the root element the class `ph-no-capture` so review text and names stay out of
+  PostHog autocapture.
+- Render nothing when the result is `null` or the fetch fails.
 
 ### Notification Methods
 
