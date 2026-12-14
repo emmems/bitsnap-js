@@ -346,6 +346,48 @@ export async function getProductTestimonials(
   return getTestimonialsPage(projectID, productID, options, requestInit);
 }
 
+export type GetGoogleReviewsOptions = {
+  /** Reviews to return, an integer 1-50 (default 10 on the server). */
+  limit?: number;
+};
+
+/**
+ * The shop's Google Business Profile reviews, newest first, from the public
+ * endpoint (no API key). Resolves to `null` when there is nothing to show
+ * (feature off, not connected, display switched off, no sync yet, stale copy):
+ * render nothing then. `limit` must be an integer 1-50, otherwise a
+ * `RangeError` is thrown before any request. Pass Next.js caching through
+ * `requestInit`. Throws `BitsnapApiError` on a non-2xx answer (400, 429).
+ *
+ * Google policy: show these in a separate block with Google attribution and a
+ * link to `mapsUri`; never merge them with Bitsnap reviews or averages, never
+ * filter or reorder them, and never emit schema.org markup for them.
+ */
+export async function getGoogleReviews(
+  projectID: string,
+  options: GetGoogleReviewsOptions = {},
+  requestInit?: RequestInit
+): Promise<BitsnapModels.GoogleReviews | null> {
+  const params = new URLSearchParams();
+  if (options.limit != null) {
+    if (
+      !Number.isInteger(options.limit) ||
+      options.limit < 1 ||
+      options.limit > 50
+    ) {
+      throw new RangeError("limit must be an integer between 1 and 50");
+    }
+    params.set("limit", String(options.limit));
+  }
+  const query = params.toString();
+  const path =
+    `/api/integrations/${encodeURIComponent(projectID)}/public-commerce/google-reviews` +
+    (query ? `?${query}` : "");
+  return BitsnapModels.GoogleReviewsResponseSchema.parse(
+    await publicGet(path, requestInit)
+  ).googleReviews;
+}
+
 /** The storefront page size limit of `public-commerce/product-list`. */
 const PUBLIC_LIST_PAGE_SIZE = 48;
 
@@ -1001,6 +1043,7 @@ export const BitsnapBackend = {
   getCategories,
   getShopTestimonials,
   getProductTestimonials,
+  getGoogleReviews,
   sendNotification,
   notifyProductAvailability,
   getManagedProduct,
@@ -1026,6 +1069,10 @@ export namespace BitsnapBackend {
   export type ReviewedProduct = BitsnapModels.ReviewedProduct;
   export type TestimonialSummary = BitsnapModels.TestimonialSummary;
   export type TestimonialsPage = BitsnapModels.TestimonialsPage;
+  export type GetGoogleReviewsOptions = import("./backend").GetGoogleReviewsOptions;
+  export type GoogleReviews = BitsnapModels.GoogleReviews;
+  export type GoogleReview = BitsnapModels.GoogleReview;
+  export type GoogleReviewReply = BitsnapModels.GoogleReviewReply;
   export type NotificationRequest = zod.infer<typeof notificationRequestSchema>;
   export type ManagedProduct = zod.infer<typeof managedProductSchema>;
   export type ManagedProductVariant = zod.infer<typeof managedVariantSchema>;
