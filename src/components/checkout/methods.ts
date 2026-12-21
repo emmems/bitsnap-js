@@ -1,8 +1,17 @@
 import { clientHeaders } from "../../client.header";
+import { BitsnapApiError } from "../../errors";
+import type { GetAccessTokenFn } from "../../client";
 import { HOST } from "./constants";
 import { buildURL } from "./helper.methods";
 import { Err } from "./lib/err";
 import { LinkRequest } from "./link.request.schema";
+
+export type CreateCheckoutRequest = LinkRequest & {
+  apiKey?: string;
+  accessToken?: string;
+  getAccessToken?: GetAccessTokenFn;
+  testMode?: boolean;
+};
 
 export namespace Bitsnap {
 
@@ -38,37 +47,106 @@ export namespace Bitsnap {
 
   export async function createCheckout(
     projectID: string,
-    request: LinkRequest & { apiKey?: string; testMode?: boolean },
+    request: CreateCheckoutRequest,
   ) {
-    const headers = {
-      ...clientHeaders,
-      "Content-Type": "application/json",
-      ...(request.apiKey != null
-        ? { Authorization: `Bearer ${request.apiKey}` }
-        : {}),
-    };
+    const { apiKey, accessToken, getAccessToken, testMode, ...body } = request;
 
-    const path = request.testMode
+    const hasApiKey = apiKey !== undefined;
+    const hasAccessToken = accessToken !== undefined;
+    const hasGetAccessToken = getAccessToken !== undefined;
+
+    const authCount =
+      (hasApiKey ? 1 : 0) +
+      (hasAccessToken ? 1 : 0) +
+      (hasGetAccessToken ? 1 : 0);
+    if (authCount > 1) {
+      throw new Error(
+        "Bitsnap.createCheckout: specify at most one of apiKey, accessToken, or getAccessToken.",
+      );
+    }
+
+    if (hasGetAccessToken && typeof getAccessToken !== "function") {
+      throw new Error(
+        "Bitsnap.createCheckout: getAccessToken must be a function.",
+      );
+    }
+
+    let staticToken: string | undefined;
+    if (hasAccessToken) {
+      if (typeof accessToken !== "string" || accessToken.trim() === "") {
+        throw new Error(
+          "Bitsnap.createCheckout: accessToken must be a non-empty string.",
+        );
+      }
+      staticToken = accessToken.trim();
+    } else if (hasApiKey) {
+      if (typeof apiKey !== "string" || apiKey.trim() === "") {
+        throw new Error(
+          "Bitsnap.createCheckout: apiKey must be a non-empty string.",
+        );
+      }
+      staticToken = apiKey.trim();
+    }
+
+    const path = testMode
       ? `/api/payment/link/auto/${projectID}/test`
       : `/api/payment/link/auto/${projectID}`;
 
-    delete request.apiKey;
-    delete request.testMode;
+    const tokenProvider =
+      typeof getAccessToken === "function" ? getAccessToken : undefined;
+    const canRefresh = tokenProvider !== undefined;
+    const serializedBody = JSON.stringify(body);
 
-    const response = await fetch(HOST + path, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(request),
-    });
+    for (let attempt = 0; ; attempt++) {
+      let token: string | undefined;
+      if (tokenProvider !== undefined) {
+        token = await tokenProvider({ forceRefresh: attempt > 0 });
+        if (typeof token !== "string" || token.trim() === "") {
+          throw new Error("Bitsnap.createCheckout: getAccessToken returned an empty token.");
+        }
+        token = token.trim();
+      } else {
+        token = staticToken;
+      }
 
-    const payload: {
-      url: string;
-    } = await response.json();
+      const headers: Record<string, string> = {
+        ...clientHeaders,
+        "Content-Type": "application/json",
+        ...(token != null ? { Authorization: `Bearer ${token}` } : {}),
+      };
 
-    return {
-      status: "ok",
-      redirectURL: payload.url,
-    };
+      const response = await fetch(HOST + path, {
+        method: "POST",
+        headers,
+        body: serializedBody,
+      });
+
+      if (response.status === 401 && canRefresh && attempt === 0) {
+        await response.body?.cancel().catch(() => {});
+        continue;
+      }
+
+      const text = await response.text();
+      let parsed: unknown = text;
+      try {
+        parsed = text === "" ? {} : JSON.parse(text);
+      } catch {}
+
+      if (!response.ok) {
+        throw BitsnapApiError.fromResponse(
+          response.status,
+          parsed,
+          response.headers.get("x-request-id") ?? undefined,
+          response.headers,
+        );
+      }
+
+      const payload = parsed as { url: string };
+      return {
+        status: "ok",
+        redirectURL: payload.url,
+      };
+    }
   }
 
   export function getReferenceIfPossible(): string | undefined {

@@ -15,6 +15,7 @@ export default defineConfig(overrideOptions => {
       client: 'src/client.ts',
       models: 'src/models.ts',
       returns: 'src/returns.client.ts',
+      oauth: 'src/oauth/index.ts',
     },
     dts: true,
     onSuccess: shouldPublish ? 'pnpm publish' : undefined,

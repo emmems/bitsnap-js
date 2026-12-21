@@ -22,10 +22,12 @@ It uses modern libraries like:
 
 ## Capabilities
 
-### Public API client:
+### Public API client & OAuth 2.1:
 
 - `createBitsnapClient`: products, categories, orders, coupons, webhooks, checkout links, test payments, stats
-- Test keys (`bs_test_…`) and the test gateway: settle test orders with `settleTestPayment`
+- OAuth 2.1 M2M (`client_credentials`) with proactive token refresh, single-flight locking, and automatic 401 retry preserving `Idempotency-Key`
+- `bitsnap-js/oauth`: Web Crypto OAuth 2.1 M2M provider and PKCE helpers (`generatePkce`, `buildAuthorizeUrl`, `exchangeCode`, `refreshToken`, `revokeToken`), zero `node:*` imports
+- Test credentials (`bs_test_…` or test M2M apps) and the test gateway: settle test orders with `settleTestPayment`
 - `Idempotency-Key` on every write, typed `BitsnapApiError`
 - `chat`: the creator side of the paid chat (inbox, replies, channels, moderation) and buyer tokens for the embedded widget
 
@@ -72,13 +74,21 @@ yarn add bitsnap-js
 `createBitsnapClient` talks to Bitsnap's public merchant API (`/api/v1`): products,
 orders, coupons, webhook endpoints, checkout links, test payments, sales stats.
 It is plain `fetch` with JSON, has no extra dependencies, and works only on the
-server (the API refuses browser origins; a key in a browser is a leaked key).
+server (the API refuses browser origins; a secret in a browser is a leaked secret).
 
 ```ts
 import { createBitsnapClient } from "bitsnap-js/client";
 
-const bitsnap = createBitsnapClient({ apiKey: process.env.BITSNAP_API_KEY! });
+// Recommended: OAuth 2.1 M2M (client_credentials)
+const bitsnap = createBitsnapClient({
+  oauth: {
+    clientId: process.env.BITSNAP_CLIENT_ID!,
+    clientSecret: process.env.BITSNAP_CLIENT_SECRET!,
+    // optional: scopes: ["products:read", "orders:read"],
+  },
+});
 
+const env = await bitsnap.resolveEnvironment(); // "test" | "live" (cached; zero extra RTT for M2M)
 const { projectName, environment, canWrite } = await bitsnap.account.get();
 const { products, nextCursor } = await bitsnap.products.list({ limit: 20 });
 
@@ -91,6 +101,78 @@ const { product } = await bitsnap.products.create({
 const { url, orderId } = await bitsnap.checkout.createCheckoutLink({
   items: [{ productId: product.id, quantity: 1 }],
   successUrl: "http://localhost:3000/thanks",
+});
+```
+
+### Authentication options (`createBitsnapClient`)
+
+Pass **exactly one** authentication option (mutually exclusive):
+
+- `oauth`: OAuth 2.1 M2M `client_credentials` (**recommended for servers**). Fetches short-lived `bsat_…` tokens, caches them in memory with a single-flight lock, refreshes proactively (`refreshLeewaySec`, default `60`s), and automatically retries once on HTTP `401` (preserving the exact `Idempotency-Key` on writes). Throws immediately if used in a browser runtime.
+- `getAccessToken`: `(ctx?: { forceRefresh?: boolean; signal?: AbortSignal }) => string | Promise<string>` — dynamic Bearer token provider (e.g. a shared `createClientCredentialsProvider` or user OAuth token store). Retries once on HTTP `401` with `{ forceRefresh: true }` and preserves `Idempotency-Key`.
+- `accessToken`: static or externally managed `bsat_…` token.
+- `apiKey`: project API key (`bs_test_…` / `bs_live_…`) for quick start or legacy integrations.
+
+Common options: `host` (default `https://bitsnap.pl`), `fetch`, `timeoutMs` (default `30000`), `headers` (cannot override `Authorization`), `environment` (`"test" | "live"` hint). Each method call also accepts `{ idempotencyKey?, signal?, headers? }` as its last argument.
+
+### Environment detection (`environment` & `resolveEnvironment()`)
+
+- `bitsnap.environment` is synchronous (`"test" | "live" | undefined`), derived from the `apiKey` prefix or explicit `options.environment` (`undefined` for opaque tokens unless `options.environment` is set).
+- `await bitsnap.resolveEnvironment()` returns `"test" | "live"` and caches the result per client instance. For M2M `{ oauth }` clients it uses `bitsnap_environment` returned by `/oauth/token` with zero extra RTT; otherwise it falls back to `bitsnap.environment` or `bitsnap.account.get()`.
+
+### OAuth 2.1 helpers (`bitsnap-js/oauth`)
+
+`bitsnap-js/oauth` uses 100% Web Crypto (`globalThis.crypto.subtle` & `getRandomValues`) with zero `node:*` imports, so it works on Node 20+, Bun, Deno, and Edge runtimes.
+
+```ts
+import {
+  createClientCredentialsProvider,
+  generatePkce,
+  buildAuthorizeUrl,
+  exchangeCode,
+  refreshToken,
+  revokeToken,
+} from "bitsnap-js/oauth";
+
+// Reusable M2M token provider (server-only)
+const provider = createClientCredentialsProvider({
+  clientId: process.env.BITSNAP_CLIENT_ID!,
+  clientSecret: process.env.BITSNAP_CLIENT_SECRET!,
+  scopes: ["products:read", "orders:read"],
+  authMethod: "client_secret_basic", // or "client_secret_post"
+  refreshLeewaySec: 60,
+});
+
+const token = await provider.getToken();
+const meta = provider.getMetadata(); // { expiresAtMs, scope, environment, projectId }
+provider.clearCache();
+
+// OAuth 2.1 Authorization Code + PKCE (S256)
+const { codeVerifier, codeChallenge } = await generatePkce();
+const authorizeUrl = buildAuthorizeUrl({
+  clientId: "your-client-id",
+  redirectUri: "https://app.example.com/oauth/callback",
+  codeChallenge,
+  state: "random-csrf-state",
+  scope: ["products:read", "offline_access"],
+});
+
+const tokens = await exchangeCode({
+  code: "authorization-code",
+  clientId: "your-client-id",
+  redirectUri: "https://app.example.com/oauth/callback",
+  codeVerifier,
+});
+
+const renewed = await refreshToken({
+  refreshToken: tokens.refreshToken!,
+  clientId: "your-client-id",
+});
+
+await revokeToken({
+  token: renewed.accessToken,
+  tokenTypeHint: "access_token",
+  clientId: "your-client-id",
 });
 ```
 
@@ -136,8 +218,7 @@ Every method returns the API's response message (`{ products, nextCursor }`,
 the `nextCursor` of a page to get the next one (`""` means the last page). Each
 call also takes `{ idempotencyKey?, signal? }` as its last argument.
 
-Options of `createBitsnapClient`: `apiKey` (required), `host` (default
-`https://bitsnap.pl`), `fetch`, `timeoutMs` (default 30000), `headers`.
+Options of `createBitsnapClient`: one of `oauth`, `getAccessToken`, `accessToken`, or `apiKey` (mutually exclusive), plus optional `host` (default `https://bitsnap.pl`), `fetch`, `timeoutMs` (default 30000), `headers`, `environment`.
 
 ### Idempotency-Key
 
@@ -539,9 +620,24 @@ const host = BitsnapBackend.getHost();
 console.log(host); // "https://bitsnap.pl" (default)
 ```
 
+#### `BitsnapBackend.setAuth(auth: BitsnapAuthConfig)`
+
+Configures authentication for backend API requests (managed products, `getProducts(..., { includeDrafts: true })`, and `sendNotification`). Accepts `{ oauth }`, `{ getAccessToken }`, `{ accessToken }`, or `{ apiKey }`. The internal API client and OAuth token cache are reused across calls and automatically invalidated on `setAuth`, `setApiKey`, or `setCustomHost`.
+
+```typescript
+import { BitsnapBackend } from "bitsnap-js/backend";
+
+await BitsnapBackend.setAuth({
+  oauth: {
+    clientId: process.env.BITSNAP_CLIENT_ID!,
+    clientSecret: process.env.BITSNAP_CLIENT_SECRET!,
+  },
+});
+```
+
 #### `BitsnapBackend.setApiKey(apiKey: string)`
 
-Sets the API key for authenticated requests (required for notification methods).
+Convenience wrapper delegating to `BitsnapBackend.setAuth({ apiKey })`.
 
 ```typescript
 import { BitsnapBackend } from "bitsnap-js/backend";
@@ -890,12 +986,12 @@ if (result.status === "success") {
 
 ### Checkout Methods
 
-#### `createCheckout(request: LinkRequest & { apiKey?: string; testMode?: boolean })`
+#### `Bitsnap.createCheckout(projectID: string, request: CreateCheckoutRequest)`
 
-Creates a checkout/payment link.
+Creates a checkout/payment link. Accepts `accessToken` or `getAccessToken` alongside `apiKey` (without mutating the input object). Non-2xx responses throw `BitsnapApiError`; when `getAccessToken` is provided, HTTP `401` is retried once with `{ forceRefresh: true }`.
 
 ```typescript
-import { createCheckout, type LinkRequest } from "bitsnap-js";
+import { Bitsnap, type LinkRequest } from "bitsnap-js";
 
 const request: LinkRequest = {
   items: [
@@ -922,9 +1018,9 @@ const request: LinkRequest = {
   },
 };
 
-const result = await createCheckout({
+const result = await Bitsnap.createCheckout("your-project-id", {
   ...request,
-  apiKey: "your-api-key", // optional
+  getAccessToken: provider.getAccessToken, // or accessToken / apiKey
   testMode: true, // optional, defaults to false
 });
 

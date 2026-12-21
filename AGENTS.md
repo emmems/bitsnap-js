@@ -14,14 +14,18 @@ npm install bitsnap-js bitsnap-react
 Use these application env names (the SDK does not load them):
 
 - `BITSNAP_PROJECT_ID`: public project ID, not a numeric database ID.
-- `BITSNAP_API_KEY`: secret project API key for authenticated operations, server
-  test checkout and MCP. Use a test key (`bs_test_…`) while building, a live key
-  (`bs_live_…`) only in production. No `NEXT_PUBLIC_` or `PUBLIC_` prefix.
+- `BITSNAP_CLIENT_ID` & `BITSNAP_CLIENT_SECRET`: OAuth 2.1 M2M app credentials
+  (recommended for server integrations; short-lived `bsat_…` access tokens,
+  automatic refresh, zero-downtime secret rotation). Create in Settings → Developer.
+- `BITSNAP_API_KEY`: static project API key (quick start / legacy) for
+  authenticated operations, server test checkout and MCP. Use a test key
+  (`bs_test_…`) while building, a live key (`bs_live_…`) only in production.
+  No `NEXT_PUBLIC_` or `PUBLIC_` prefix.
 - `BITSNAP_WEBHOOK_SECRET`: separate secret from the webhook configuration.
 
 Store secrets in ignored `.env.local` (Next.js), `.env` (Astro), or deployment
 server variables. Never put them in props, browser requests, HTML or agent chat.
-Public product reads and normal checkout need no API key.
+Public product reads and normal checkout need no credentials.
 
 ## Fetch public products on the server
 
@@ -65,22 +69,41 @@ anonymous reviews have no name or photo (show "Anonymous").
 ```ts
 import { createBitsnapClient } from "bitsnap-js/client";
 
-const bitsnap = createBitsnapClient({ apiKey: process.env.BITSNAP_API_KEY! });
+// Recommended: OAuth 2.1 M2M (short-lived tokens, automatic refresh, single-flight cache)
+const bitsnap = createBitsnapClient({
+  oauth: {
+    clientId: process.env.BITSNAP_CLIENT_ID!,
+    clientSecret: process.env.BITSNAP_CLIENT_SECRET!,
+  },
+});
+
+// Alternative: static API key (`bs_test_…` / `bs_live_…`), `accessToken`, or `getAccessToken`
+// const bitsnap = createBitsnapClient({ apiKey: process.env.BITSNAP_API_KEY! });
 
 const { url, orderId } = await bitsnap.checkout.createCheckoutLink({
   items: [{ productId: "prodv2_…", quantity: 1 }],
-  successUrl: "http://localhost:3000/thanks", // https, or http://localhost with a test key
+  successUrl: "http://localhost:3000/thanks", // https, or http://localhost in test mode
 });
-// Test key only: pay the test order without a card. Its webhooks fire.
+// Test mode only: pay the test order without a card. Its webhooks fire.
 await bitsnap.checkout.settleTestPayment({ orderId, outcome: "TEST_PAYMENT_OUTCOME_PAID" });
 ```
 
+- Auth options (mutually exclusive): `{ oauth }` (recommended M2M `client_credentials`),
+  `{ apiKey }`, `{ accessToken }`, or `{ getAccessToken }`. Reusable OAuth 2.1 M2M & PKCE
+  helpers (`createClientCredentialsProvider`, `generatePkce`, `buildAuthorizeUrl`,
+  `exchangeCode`, `refreshToken`, `revokeToken`) live in `bitsnap-js/oauth` (100% Web Crypto,
+  no `node:*` imports).
+- `oauth` and `getAccessToken` automatically retry once on HTTP `401` with
+  `forceRefresh: true`, reusing the exact same `Idempotency-Key` on writes.
+- Use `await bitsnap.resolveEnvironment()` to get `"test" | "live"` (cached; uses
+  `bitsnap_environment` from `/oauth/token` with zero extra RTT when available, else
+  `bitsnap.environment` or `account.get()`).
 - Services: `account.get`, `products.{list,get,create,update}`,
   `categories.{list,create,update,delete,setProductCategories,listGroups,createGroup,updateGroup,deleteGroup,listTranslations,upsertTranslation,deleteTranslation}` (`products:read`/`products:write`),
   `orders.{list,get}`,
   `coupons.*`, `webhooks.{list,create,delete}`, `checkout.{createCheckoutLink,settleTestPayment}`,
   `stats.getSalesSummary`, `paymentLinks.{create,get,list,archive,send}` (quick
-  payment links, live keys only; scopes `payment_links:read`/`payment_links:write`),
+  payment links, live mode only; scopes `payment_links:read`/`payment_links:write`),
   `chat.*` (paid chat inbox, channels, moderation; scopes `chat:read`/`chat:write`).
   Call `account.get()` first: it shows the environment (`ENVIRONMENT_TEST`/`LIVE`),
   scopes and `canWrite`.
@@ -90,15 +113,19 @@ await bitsnap.checkout.settleTestPayment({ orderId, outcome: "TEST_PAYMENT_OUTCO
 - Failures throw `BitsnapApiError`; branch on `e.reason` (`writes_disabled`,
   `missing_scope`, `test_mode_only`, `revision_conflict`, `product_not_purchasable`, …),
   not on the message. Quote `e.requestId` when asking for help.
-- Writes need the key's write switch (Settings → Developer). `settleTestPayment`
-  works only with test keys. Server only: the API refuses browser origins.
-- `chat.createBuyerToken({ email, ttlSeconds? })` is server-only (live key with
+- Writes need the credential's write switch (Settings → Developer). `settleTestPayment`
+  works only in test mode. Server only: the API refuses browser origins, and
+  `clientSecret` throws in browser runtimes.
+- `chat.createBuyerToken({ email, ttlSeconds? })` is server-only (live credential with
   `chat:write`): return only the token to the browser widget (`ChatThread` /
   `Channel` of bitsnap-react). Chat errors: `e.reason` (`chat_pack_empty`,
   `chat_blocked`, `chat_cooldown` with `e.retryAfter`, `chat_moderation` with `e.rule`).
 - `chat.deleteChannel` is permanent (members, invites and all messages go; no undo):
   never call it without the user asking for that channel by name.
-- `BitsnapBackend.createProduct/updateProduct/getManagedProduct/...` use this client.
+- `BitsnapBackend.setAuth(...)` configures OAuth M2M, `accessToken`, `getAccessToken`,
+  or `apiKey` (cached client + token cache shared with `sendNotification`,
+  `getProducts(..., { includeDrafts: true })`, and `createProduct`/`updateProduct`/`getManagedProduct`).
+  `BitsnapBackend.setApiKey(apiKey)` delegates to `setAuth({ apiKey })`.
 
 ## CLI
 
@@ -141,9 +168,10 @@ Astro needs an `APIRoute` at `src/pages/api/bitsnap/webhook.ts`,
 
 - Do not use `result.products`; the list is `result.data.result`.
 - Use `Bitsnap.createCheckout(projectID, request)` from `bitsnap-js`. There is no
-  standalone `createCheckout` export. Pass `apiKey` and `testMode: true` only on
-  the server. Check `redirectURL`; the SDK does not check HTTP status. For
-  server-created links to existing products prefer `checkout.createCheckoutLink`.
+  standalone `createCheckout` export. Pass `accessToken` / `getAccessToken` / `apiKey`
+  and `testMode: true` only on the server; non-2xx responses throw `BitsnapApiError`
+  (with 1-time 401 retry for `getAccessToken`). For server-created links to existing
+  products prefer `checkout.createCheckoutLink`.
 - Do not call `request.json()` before verifying. Pass the raw text and full URL.
   The signature is in `X-Content-Signature` or the `sig` query parameter.
 - Parsed webhook enums are numeric: test environment `1`, payment success `2`.
@@ -152,13 +180,14 @@ Astro needs an `APIRoute` at `src/pages/api/bitsnap/webhook.ts`,
   as `0` and unknown fields are dropped; update `bitsnap-js` to read them.
 - Do not fulfil orders from the success redirect. Verify the webhook and reject
   wrong projects. Separate test orders from production fulfilment.
-- `BitsnapBackend.setApiKey` configures notifications, not checkout/HMAC.
+- `BitsnapBackend.setAuth` / `BitsnapBackend.setApiKey` configure backend API calls
+  and notifications, not `Bitsnap.createCheckout` or HMAC webhook verification.
 
 ## Verify
 
-1. Use a test key (`bs_test_…`), create a checkout link and settle the test order
-   (`checkout.settleTestPayment`, or `npx bitsnap payments settle <orderId>`).
-   Old `api_…` keys are live keys; create a test key in Settings → Developer.
+1. Use a test OAuth M2M app or test key (`bs_test_…`), create a checkout link and
+   settle the test order (`checkout.settleTestPayment`, or `npx bitsnap payments settle <orderId>`).
+   Old `api_…` keys are live keys; create a test OAuth app or key in Settings → Developer.
 2. Confirm a Test webhook arrives and its signature verifies (locally:
    `npx bitsnap webhooks listen --forward http://localhost:3000/api/…`). Confirm tampering
    fails. Deduplicate verified events before deployment.
@@ -166,6 +195,7 @@ Astro needs an `APIRoute` at `src/pages/api/bitsnap/webhook.ts`,
    source maps. Set nonempty secret env vars privately; never print them.
 
 ```sh
+grep -rFq -- "$BITSNAP_CLIENT_SECRET" .next/static
 grep -rFq -- "$BITSNAP_API_KEY" .next/static
 grep -rFq -- "$BITSNAP_WEBHOOK_SECRET" .next/static
 # Astro with Node: use dist/client/_astro instead of .next/static.
