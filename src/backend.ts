@@ -4,24 +4,117 @@ import {
   NotifyUserAboutProductAvailabilityRequest,
   NotifyUserAboutProductAvailabilityRequestSchema,
 } from "./gen/proto/public/v1/public_api_pb";
-import { createBitsnapClient } from "./client";
+import {
+  createBitsnapClient,
+  type BitsnapAuthConfig,
+  type BitsnapClient,
+} from "./client";
 import { clientHeaders } from "./client.header";
 import { BitsnapApiError } from "./errors";
+import {
+  createClientCredentialsProvider,
+  type OAuthTokenContext,
+  type TokenProvider,
+} from "./oauth";
 import type * as ApiV1 from "./public-v1/types";
 import { BitsnapModels } from "./models";
 import { PublicApiClient } from "./public.api.backend";
 
 let BACKEND_HOST = "https://bitsnap.pl";
-let API_KEY: string | undefined;
+let AUTH_CONFIG: BitsnapAuthConfig | undefined;
+let CACHED_CLIENT: BitsnapClient | undefined;
+let CACHED_OAUTH_PROVIDER: TokenProvider | undefined;
+
+function invalidateAuthCache() {
+  CACHED_CLIENT = undefined;
+  CACHED_OAUTH_PROVIDER = undefined;
+}
+
+function validateBackendAuth(auth: BitsnapAuthConfig): TokenProvider | undefined {
+  if (auth == null || typeof auth !== "object") {
+    throw new Error(
+      "BitsnapBackend.setAuth: apiKey is required (or provide oauth, accessToken, or getAccessToken).",
+    );
+  }
+
+  const raw = auth as Record<string, unknown>;
+  const hasApiKey = raw.apiKey !== undefined;
+  const hasAccessToken = raw.accessToken !== undefined;
+  const hasGetAccessToken = raw.getAccessToken !== undefined;
+  const hasOAuth = raw.oauth !== undefined;
+  const authCount =
+    (hasApiKey ? 1 : 0) +
+    (hasAccessToken ? 1 : 0) +
+    (hasGetAccessToken ? 1 : 0) +
+    (hasOAuth ? 1 : 0);
+
+  if (authCount > 1) {
+    throw new Error(
+      "BitsnapBackend.setAuth: specify only one authentication method (apiKey, accessToken, getAccessToken, or oauth).",
+    );
+  }
+
+  if (authCount === 0) {
+    throw new Error(
+      "BitsnapBackend.setAuth: apiKey is required (or provide oauth, accessToken, or getAccessToken).",
+    );
+  }
+
+  if (hasApiKey) {
+    if (typeof raw.apiKey !== "string" || raw.apiKey.trim() === "") {
+      throw new Error("BitsnapBackend.setAuth: apiKey must be a non-empty string.");
+    }
+    return undefined;
+  }
+
+  if (hasAccessToken) {
+    if (typeof raw.accessToken !== "string" || raw.accessToken.trim() === "") {
+      throw new Error("BitsnapBackend.setAuth: accessToken must be a non-empty string.");
+    }
+    return undefined;
+  }
+
+  if (hasGetAccessToken) {
+    if (typeof raw.getAccessToken !== "function") {
+      throw new Error("BitsnapBackend.setAuth: getAccessToken must be a function.");
+    }
+    return undefined;
+  }
+
+  const oauthConfig = raw.oauth as
+    | (Parameters<typeof createClientCredentialsProvider>[0] | null)
+    | undefined;
+  if (oauthConfig == null || typeof oauthConfig !== "object") {
+    throw new Error("BitsnapBackend.setAuth: oauth configuration must be an object.");
+  }
+  return createClientCredentialsProvider({
+    ...oauthConfig,
+    host: oauthConfig.host ?? BACKEND_HOST,
+  });
+}
 
 export async function setCustomHost(host: string) {
   BACKEND_HOST = host;
+  invalidateAuthCache();
 }
 export function getHost() {
   return BACKEND_HOST;
 }
+export async function setAuth(auth: BitsnapAuthConfig) {
+  const oauthProvider = validateBackendAuth(auth);
+  AUTH_CONFIG = auth;
+  invalidateAuthCache();
+  if (oauthProvider) {
+    CACHED_OAUTH_PROVIDER = oauthProvider;
+  }
+}
 export async function setApiKey(apiKey: string) {
-  API_KEY = apiKey;
+  if (apiKey === "") {
+    AUTH_CONFIG = undefined;
+    invalidateAuthCache();
+    return;
+  }
+  await setAuth({ apiKey });
 }
 
 /** Headers/signal of a caller's `requestInit`, for the API client. */
@@ -31,6 +124,17 @@ function requestInitHeaders(requestInit?: RequestInit): Record<string, string> {
     headers[key] = value;
   });
   return headers;
+}
+
+function stripAuthorizationHeader(
+  headers: Record<string, string>
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === "authorization") continue;
+    out[key] = value;
+  }
+  return out;
 }
 
 async function publicGet(
@@ -550,7 +654,8 @@ async function getProductsWithDrafts(
   requestInit?: RequestInit,
   filters: ProductListFilters = {}
 ): Promise<BitsnapModels.Data> {
-  const client = apiClient(requestInit);
+  const client = apiClient();
+  const headers = requestInitHeaders(requestInit);
   const wanted = offset + limit;
   const products: ApiV1.Product[] = [];
   let cursor = "";
@@ -564,7 +669,7 @@ async function getProductsWithDrafts(
         ...(filters.sort !== undefined ? { sort: filters.sort } : {}),
         ...(filters.search !== undefined ? { search: filters.search } : {}),
       },
-      { signal: requestInit?.signal ?? undefined }
+      { signal: requestInit?.signal ?? undefined, headers }
     );
     products.push(...page.products);
     cursor = page.nextCursor;
@@ -590,10 +695,10 @@ export async function getProducts(
   const includeDrafts = opts?.includeDrafts === true;
   const filters = normalizeProductListFilters(opts);
 
-  if (includeDrafts && (API_KEY == null || API_KEY == "")) {
+  if (includeDrafts && AUTH_CONFIG == null) {
     throw new Error(
-      "getProducts with includeDrafts requires an API key: call " +
-        'BitsnapBackend.setApiKey("{{API_KEY}}") before using this option.'
+      "getProducts with includeDrafts requires authentication: call " +
+        'BitsnapBackend.setAuth(...) or BitsnapBackend.setApiKey("{{API_KEY}}") before using this option.'
     );
   }
 
@@ -613,36 +718,47 @@ export async function sendNotification(
   request: NotificationRequest,
   requestInit?: RequestInit
 ) {
-  if (API_KEY == null || API_KEY == "") {
-    throw new Error(
-      'use BitsnapBackend.setApiKey("{{API_KEY}} to setup api key before using this method.")'
-    );
-  }
+  const auth = requireAuth();
+  const canRefresh = canRefreshAuth(auth);
+  const extraHeaders = stripAuthorizationHeader(requestInitHeaders(requestInit));
+  const serializedBody = JSON.stringify(request);
 
   try {
-    const result = await fetch(BACKEND_HOST + "/api/notification/send", {
-      ...(requestInit ?? {}),
-      method: "POST",
-      body: JSON.stringify(request),
-      headers: {
-        ...(requestInit?.headers ?? {}),
-        ...clientHeaders,
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + API_KEY,
-      },
-    });
+    for (let attempt = 0; ; attempt++) {
+      const token = await resolveBearerToken(auth, {
+        forceRefresh: attempt > 0,
+        signal: requestInit?.signal ?? undefined,
+      });
 
-    if (result.status != 200) {
-      console.warn(
-        "error while sending notification",
-        result.status,
-        await result.text()
-      );
-      const response = "failure";
+      const result = await fetch(BACKEND_HOST + "/api/notification/send", {
+        ...(requestInit ?? {}),
+        method: "POST",
+        body: serializedBody,
+        headers: {
+          ...extraHeaders,
+          ...clientHeaders,
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+      });
+
+      if (result.status === 401 && canRefresh && attempt === 0) {
+        await result.body?.cancel().catch(() => {});
+        continue;
+      }
+
+      if (result.status != 200) {
+        console.warn(
+          "error while sending notification",
+          result.status,
+          await result.text()
+        );
+        const response = "failure";
+        return response;
+      }
+      const response = "success";
       return response;
     }
-    const response = "success";
-    return response;
   } catch (error) {
     console.error("Error sending notification:", error);
     return "failure";
@@ -766,22 +882,84 @@ export type UpdateProductInput = Partial<CreateProductInput> & {
 
 type WriteOpts = { revision?: number; requestInit?: RequestInit };
 
-function requireApiKey() {
-  if (API_KEY == null || API_KEY == "") {
+function requireAuth(): BitsnapAuthConfig {
+  if (AUTH_CONFIG == null) {
     throw new Error(
-      'use BitsnapBackend.setApiKey("{{API_KEY}} to setup api key before using this method.")'
+      'use BitsnapBackend.setAuth(...) or BitsnapBackend.setApiKey("{{API_KEY}}") to configure authentication before using this method.'
     );
   }
-  return API_KEY;
+  return AUTH_CONFIG;
 }
 
-/** A public API client for the configured host and key; `requestInit` headers are added to each call. */
-function apiClient(requestInit?: RequestInit) {
-  return createBitsnapClient({
-    apiKey: requireApiKey(),
-    host: BACKEND_HOST,
-    headers: requestInitHeaders(requestInit),
-  });
+function getOAuthProvider(auth: BitsnapAuthConfig): TokenProvider | undefined {
+  if (!("oauth" in auth) || auth.oauth == null) return undefined;
+  if (!CACHED_OAUTH_PROVIDER) {
+    CACHED_OAUTH_PROVIDER = createClientCredentialsProvider({
+      ...auth.oauth,
+      host: auth.oauth.host ?? BACKEND_HOST,
+    });
+  }
+  return CACHED_OAUTH_PROVIDER;
+}
+
+function canRefreshAuth(auth: BitsnapAuthConfig): boolean {
+  return (
+    ("oauth" in auth && auth.oauth != null) ||
+    ("getAccessToken" in auth && typeof auth.getAccessToken === "function")
+  );
+}
+
+async function resolveBearerToken(
+  auth: BitsnapAuthConfig,
+  ctx?: OAuthTokenContext
+): Promise<string> {
+  if ("oauth" in auth && auth.oauth != null) {
+    return getOAuthProvider(auth)!.getToken(ctx);
+  }
+  if ("getAccessToken" in auth && typeof auth.getAccessToken === "function") {
+    const token = await auth.getAccessToken(ctx);
+    if (typeof token !== "string" || token.trim() === "") {
+      throw new Error("BitsnapBackend: getAccessToken returned an empty token.");
+    }
+    return token;
+  }
+  if ("accessToken" in auth && typeof auth.accessToken === "string") {
+    if (auth.accessToken.trim() === "") {
+      throw new Error("BitsnapBackend: accessToken must be a non-empty string.");
+    }
+    return auth.accessToken;
+  }
+  if ("apiKey" in auth && typeof auth.apiKey === "string") {
+    if (auth.apiKey.trim() === "") {
+      throw new Error(
+        'use BitsnapBackend.setAuth(...) or BitsnapBackend.setApiKey("{{API_KEY}}") to configure authentication before using this method.'
+      );
+    }
+    return auth.apiKey;
+  }
+  throw new Error(
+    'use BitsnapBackend.setAuth(...) or BitsnapBackend.setApiKey("{{API_KEY}}") to configure authentication before using this method.'
+  );
+}
+
+/** Cached public API client for the configured host and auth; pass per-call headers via RequestOptions. */
+function apiClient(): BitsnapClient {
+  const auth = requireAuth();
+  if (!CACHED_CLIENT) {
+    const oauthProvider = getOAuthProvider(auth);
+    if (oauthProvider) {
+      CACHED_CLIENT = createBitsnapClient({
+        getAccessToken: oauthProvider.getAccessToken,
+        host: BACKEND_HOST,
+      });
+    } else {
+      CACHED_CLIENT = createBitsnapClient({
+        ...auth,
+        host: BACKEND_HOST,
+      });
+    }
+  }
+  return CACHED_CLIENT;
 }
 
 const statusToApi: Record<ManagedProductStatus, ApiV1.ProductStatus> = {
@@ -838,8 +1016,9 @@ export async function getManagedProduct(
   requestInit?: RequestInit
 ): Promise<ManagedProduct> {
   void projectID;
-  const { product } = await apiClient(requestInit).products.get(productID, {
+  const { product } = await apiClient().products.get(productID, {
     signal: requestInit?.signal ?? undefined,
+    headers: requestInitHeaders(requestInit),
   });
   return managedFromApi(product);
 }
@@ -851,7 +1030,7 @@ export async function createProduct(
   requestInit?: RequestInit
 ): Promise<ProductWriteResult> {
   void projectID;
-  const { product } = await apiClient(requestInit).products.create(
+  const { product } = await apiClient().products.create(
     {
       name: input.name,
       ...(input.description != null ? { description: input.description } : {}),
@@ -866,7 +1045,10 @@ export async function createProduct(
         : {}),
       ...(input.isDeliverable != null ? { isDeliverable: input.isDeliverable } : {}),
     },
-    { signal: requestInit?.signal ?? undefined }
+    {
+      signal: requestInit?.signal ?? undefined,
+      headers: requestInitHeaders(requestInit),
+    }
   );
   return writeResult(product);
 }
@@ -882,14 +1064,17 @@ export async function updateProduct(
   patch: UpdateProductInput,
   requestInit?: RequestInit
 ): Promise<ProductWriteResult> {
-  const client = apiClient(requestInit);
-  const signal = requestInit?.signal ?? undefined;
+  const client = apiClient();
+  const callOpts = {
+    signal: requestInit?.signal ?? undefined,
+    headers: requestInitHeaders(requestInit),
+  };
 
   let price: ApiV1.Money | undefined;
   if (patch.priceAmount != null || patch.priceCurrency != null) {
     // The API sets amount and currency together; fill in the half not given.
     if (patch.priceAmount == null || patch.priceCurrency == null) {
-      const current = (await client.products.get(productID, { signal })).product;
+      const current = (await client.products.get(productID, callOpts)).product;
       price = {
         amount: patch.priceAmount ?? current.price?.amount ?? 0,
         currency: patch.priceCurrency ?? current.price?.currency ?? "PLN",
@@ -916,7 +1101,7 @@ export async function updateProduct(
         : {}),
       ...(patch.isDeliverable != null ? { isDeliverable: patch.isDeliverable } : {}),
     },
-    { signal }
+    callOpts
   );
   void projectID;
   return writeResult(product);
@@ -1037,6 +1222,7 @@ export type NotificationRequest = zod.infer<typeof notificationRequestSchema>;
 export const BitsnapBackend = {
   setCustomHost,
   getHost,
+  setAuth,
   setApiKey,
   getProduct,
   getProducts,
@@ -1055,6 +1241,7 @@ export const BitsnapBackend = {
 };
 
 export namespace BitsnapBackend {
+  export type AuthConfig = BitsnapAuthConfig;
   export type GetProductsOptions = GetProductsOptionsShape;
   export type ProductSortKey = BitsnapModels.ProductSortKey;
   export type CategoryRef = BitsnapModels.CategoryRef;
@@ -1084,3 +1271,4 @@ export namespace BitsnapBackend {
 }
 
 export { BitsnapApiError, createBitsnapClient };
+export type { BitsnapAuthConfig };

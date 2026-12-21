@@ -1,6 +1,6 @@
 {
   "name": "bitsnap-js",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "This is Bitsnap Javascript Backend library for easy integration with any website which is using JS Backend framework",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -91,6 +91,11 @@
       "import": "./dist/returns.mjs",
       "require": "./dist/returns.js"
     },
+    "./oauth": {
+      "types": "./dist/oauth.d.ts",
+      "import": "./dist/oauth.mjs",
+      "require": "./dist/oauth.js"
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {
@@ -112,6 +117,9 @@
       ],
       "returns": [
         "./dist/returns.d.ts"
+      ],
+      "oauth": [
+        "./dist/oauth.d.ts"
       ]
     }
   }

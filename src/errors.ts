@@ -124,9 +124,19 @@ export class BitsnapApiError extends Error {
   ): BitsnapApiError {
     const parsed =
       body != null && typeof body === "object"
-        ? (body as { code?: unknown; error?: unknown; message?: unknown; details?: unknown })
+        ? (body as {
+            code?: unknown;
+            error?: unknown;
+            error_description?: unknown;
+            message?: unknown;
+            details?: unknown;
+          })
         : {};
     const message = typeof parsed.message === "string" ? parsed.message : undefined;
+    const errorDescription =
+      typeof parsed.error_description === "string" && parsed.error_description !== ""
+        ? parsed.error_description
+        : undefined;
     let reason = message ? /^\[([a-z_]+)\]/.exec(message)?.[1] : undefined;
     let metadata: Record<string, string> | undefined;
     if (Array.isArray(parsed.details)) {
@@ -149,6 +159,13 @@ export class BitsnapApiError extends Error {
     ) {
       reason = parsed.error;
     }
+    const detail =
+      message != null
+        ? message.replace(/^\[[a-z_]+\]\s*/, "")
+        : errorDescription ??
+          (reason == null && typeof parsed.error === "string" && parsed.error !== ""
+            ? parsed.error
+            : undefined);
     return new BitsnapApiError({
       status,
       body,
@@ -156,7 +173,7 @@ export class BitsnapApiError extends Error {
       reason,
       metadata,
       requestId,
-      detail: message?.replace(/^\[[a-z_]+\]\s*/, ""),
+      detail,
       retryAfter: parseSeconds(headers?.get("retry-after")),
     });
   }

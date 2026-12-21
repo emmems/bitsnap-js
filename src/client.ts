@@ -1,18 +1,66 @@
 import { clientHeaders } from "./client.header";
 import { BitsnapApiError } from "./errors";
+import {
+  createClientCredentialsProvider,
+  type OAuthClientCredentialsConfig,
+  type OAuthEnvironment,
+  type OAuthTokenContext,
+  type TokenProvider,
+} from "./oauth";
 import type * as T from "./public-v1/types";
 
 export type * from "./public-v1/types";
+export type {
+  OAuthClientAuthMethod,
+  OAuthClientCredentialsConfig,
+  OAuthEnvironment,
+  OAuthTokenContext,
+  OAuthTokenMetadata,
+  OAuthTokenProvider,
+  TokenProvider,
+} from "./oauth";
 
 const DEFAULT_HOST = "https://bitsnap.pl";
 const DEFAULT_TIMEOUT_MS = 30_000;
 
-export type BitsnapClientOptions = {
-  /**
-   * A project API key: `bs_test_…` (test mode, no real money) or `bs_live_…`.
-   * Server-side only; the API refuses browser origins.
-   */
-  apiKey: string;
+export type GetAccessTokenFn = (
+  ctx?: OAuthTokenContext,
+) => string | Promise<string>;
+
+export type BitsnapAuthConfig =
+  | {
+      /**
+       * A project API key: `bs_test_…` (test mode, no real money) or `bs_live_…`.
+       * Server-side only; the API refuses browser origins.
+       */
+      apiKey: string;
+      accessToken?: never;
+      getAccessToken?: never;
+      oauth?: never;
+    }
+  | {
+      apiKey?: never;
+      /** Static or externally managed OAuth 2.1 access token (`bsat_…`). */
+      accessToken: string;
+      getAccessToken?: never;
+      oauth?: never;
+    }
+  | {
+      apiKey?: never;
+      accessToken?: never;
+      /** Dynamic Bearer token provider; called with `{ forceRefresh: true }` on HTTP 401. */
+      getAccessToken: GetAccessTokenFn;
+      oauth?: never;
+    }
+  | {
+      apiKey?: never;
+      accessToken?: never;
+      getAccessToken?: never;
+      /** OAuth 2.1 M2M `client_credentials` configuration (recommended for servers). */
+      oauth: OAuthClientCredentialsConfig;
+    };
+
+export type BitsnapClientCommonOptions = {
   /** Default `https://bitsnap.pl`. */
   host?: string;
   /** Replace `fetch` (tests, proxies, custom agents). */
@@ -21,7 +69,14 @@ export type BitsnapClientOptions = {
   timeoutMs?: number;
   /** Extra headers sent with every request (they cannot replace Authorization). */
   headers?: Record<string, string>;
+  /**
+   * Optional explicit environment hint (`"test"` or `"live"`), useful when
+   * authenticating with a raw `accessToken` or custom `getAccessToken`.
+   */
+  environment?: OAuthEnvironment;
 };
+
+export type BitsnapClientOptions = BitsnapAuthConfig & BitsnapClientCommonOptions;
 
 export type RequestOptions = {
   /**
@@ -31,6 +86,8 @@ export type RequestOptions = {
    */
   idempotencyKey?: string;
   signal?: AbortSignal;
+  /** Extra headers sent with this call only (cannot replace Authorization). */
+  headers?: Record<string, string>;
 };
 
 export type BitsnapClient = ReturnType<typeof createBitsnapClient>;
@@ -67,10 +124,142 @@ function deadline(ms: number, signal?: AbortSignal): { signal: AbortSignal; done
   };
 }
 
-function keyEnvironment(apiKey: string): "test" | "live" | undefined {
+function raceWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) {
+    return Promise.reject(signal.reason ?? new Error("Bitsnap request aborted"));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? new Error("Bitsnap request aborted"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
+    );
+  });
+}
+
+function keyEnvironment(apiKey: string): OAuthEnvironment | undefined {
   if (apiKey.startsWith("bs_test_")) return "test";
   if (apiKey.startsWith("bs_live_") || apiKey.startsWith("api_")) return "live";
   return undefined;
+}
+
+function stripAuthorizationHeader(
+  headers?: Record<string, string>,
+): Record<string, string> {
+  if (!headers) return {};
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === "authorization") continue;
+    out[key] = value;
+  }
+  return out;
+}
+
+type ResolvedAuth = {
+  resolveToken: (ctx?: OAuthTokenContext) => string | Promise<string>;
+  canRefresh: boolean;
+  oauthProvider?: TokenProvider;
+  syncEnvironment?: OAuthEnvironment;
+};
+
+function resolveClientAuth(
+  options: BitsnapClientOptions,
+  host: string,
+  timeoutMs: number,
+): ResolvedAuth {
+  if (options == null || typeof options !== "object") {
+    throw new Error("createBitsnapClient: apiKey is required (bs_test_… or bs_live_…).");
+  }
+
+  const raw = options as Record<string, unknown>;
+  const hasApiKey = raw.apiKey !== undefined;
+  const hasAccessToken = raw.accessToken !== undefined;
+  const hasGetAccessToken = raw.getAccessToken !== undefined;
+  const hasOAuth = raw.oauth !== undefined;
+  const authCount =
+    (hasApiKey ? 1 : 0) +
+    (hasAccessToken ? 1 : 0) +
+    (hasGetAccessToken ? 1 : 0) +
+    (hasOAuth ? 1 : 0);
+
+  if (authCount > 1) {
+    throw new Error(
+      "createBitsnapClient: specify only one authentication method (apiKey, accessToken, getAccessToken, or oauth).",
+    );
+  }
+
+  if (authCount === 0) {
+    throw new Error(
+      "createBitsnapClient: apiKey is required (or provide oauth, accessToken, or getAccessToken).",
+    );
+  }
+
+  const explicitEnv = options.environment;
+  if (explicitEnv !== undefined && explicitEnv !== "test" && explicitEnv !== "live") {
+    throw new Error('createBitsnapClient: environment must be "test" or "live".');
+  }
+
+  if (hasApiKey) {
+    const apiKey = raw.apiKey;
+    if (typeof apiKey !== "string" || apiKey.trim() === "") {
+      throw new Error("createBitsnapClient: apiKey is required (bs_test_… or bs_live_…).");
+    }
+    return {
+      resolveToken: () => apiKey,
+      canRefresh: false,
+      syncEnvironment: explicitEnv ?? keyEnvironment(apiKey),
+    };
+  }
+
+  if (hasAccessToken) {
+    const accessToken = raw.accessToken;
+    if (typeof accessToken !== "string" || accessToken.trim() === "") {
+      throw new Error("createBitsnapClient: accessToken must be a non-empty string.");
+    }
+    return {
+      resolveToken: () => accessToken,
+      canRefresh: false,
+      syncEnvironment: explicitEnv,
+    };
+  }
+
+  if (hasGetAccessToken) {
+    const getAccessToken = raw.getAccessToken;
+    if (typeof getAccessToken !== "function") {
+      throw new Error("createBitsnapClient: getAccessToken must be a function.");
+    }
+    const fn = getAccessToken as GetAccessTokenFn;
+    return {
+      resolveToken: (ctx) => fn(ctx),
+      canRefresh: true,
+      syncEnvironment: explicitEnv,
+    };
+  }
+
+  const oauthConfig = raw.oauth as OAuthClientCredentialsConfig | null;
+  if (oauthConfig == null || typeof oauthConfig !== "object") {
+    throw new Error("createBitsnapClient: oauth configuration must be an object.");
+  }
+  const oauthProvider = createClientCredentialsProvider({
+    ...oauthConfig,
+    host: oauthConfig.host ?? host,
+    fetch: oauthConfig.fetch ?? options.fetch,
+    timeoutMs: oauthConfig.timeoutMs ?? timeoutMs,
+  });
+  return {
+    resolveToken: (ctx) => oauthProvider.getToken(ctx),
+    canRefresh: true,
+    oauthProvider,
+    syncEnvironment: explicitEnv,
+  };
 }
 
 /**
@@ -78,24 +267,35 @@ function keyEnvironment(apiKey: string): "test" | "live" | undefined {
  * Connect JSON, no other dependencies. Use it on the server only.
  *
  * ```ts
- * const bitsnap = createBitsnapClient({ apiKey: process.env.BITSNAP_API_KEY! });
+ * // Recommended: OAuth 2.1 M2M (client_credentials)
+ * const bitsnap = createBitsnapClient({
+ *   oauth: {
+ *     clientId: process.env.BITSNAP_CLIENT_ID!,
+ *     clientSecret: process.env.BITSNAP_CLIENT_SECRET!,
+ *   },
+ * });
+ *
+ * // Or project API key:
+ * // const bitsnap = createBitsnapClient({ apiKey: process.env.BITSNAP_API_KEY! });
+ *
  * const { products } = await bitsnap.products.list({ limit: 10 });
  * const { url, orderId } = await bitsnap.checkout.createCheckoutLink({
  *   items: [{ productId: products[0].id }],
  *   successUrl: "http://localhost:3000/thanks",
  * });
- * await bitsnap.checkout.settleTestPayment({ orderId, outcome: "TEST_PAYMENT_OUTCOME_PAID" }); // test keys only
+ * await bitsnap.checkout.settleTestPayment({ orderId, outcome: "TEST_PAYMENT_OUTCOME_PAID" }); // test mode only
  * ```
  *
  * Failures throw `BitsnapApiError` (`status`, `code`, `reason`, `requestId`).
  */
 export function createBitsnapClient(options: BitsnapClientOptions) {
-  const apiKey = options.apiKey;
-  if (typeof apiKey !== "string" || apiKey.trim() === "") {
-    throw new Error("createBitsnapClient: apiKey is required (bs_test_… or bs_live_…).");
-  }
-  const host = (options.host ?? DEFAULT_HOST).replace(/\/+$/, "");
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const host = (options?.host ?? DEFAULT_HOST).replace(/\/+$/, "");
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const auth = resolveClientAuth(options, host, timeoutMs);
+  const defaultExtraHeaders = stripAuthorizationHeader(options.headers);
+
+  let cachedEnvironment: OAuthEnvironment | undefined;
+  let inflightEnvironment: Promise<OAuthEnvironment> | undefined;
 
   async function call<Res>(
     service: string,
@@ -104,46 +304,133 @@ export function createBitsnapClient(options: BitsnapClientOptions) {
     write: boolean,
     opts: RequestOptions | undefined,
   ): Promise<Res> {
-    const headers: Record<string, string> = {
-      ...clientHeaders,
-      ...options.headers,
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    };
-    if (write) {
-      headers["Idempotency-Key"] = opts?.idempotencyKey ?? uuid();
+    const idempotencyKey = write ? (opts?.idempotencyKey ?? uuid()) : undefined;
+    const perCallExtraHeaders = stripAuthorizationHeader(opts?.headers);
+    const serializedBody = JSON.stringify(body ?? {});
+
+    for (let attempt = 0; ; attempt++) {
+      if (opts?.signal?.aborted) {
+        throw opts.signal.reason ?? new Error("Bitsnap request aborted");
+      }
+      const tokenMaybe = auth.resolveToken({
+        forceRefresh: attempt > 0,
+        signal: opts?.signal,
+      });
+      const token =
+        typeof tokenMaybe === "string" ? tokenMaybe : await tokenMaybe;
+      if (opts?.signal?.aborted) {
+        throw opts.signal.reason ?? new Error("Bitsnap request aborted");
+      }
+      if (typeof token !== "string" || token.trim() === "") {
+        throw new Error("createBitsnapClient: token provider returned an empty access token.");
+      }
+
+      const headers: Record<string, string> = {
+        ...clientHeaders,
+        ...defaultExtraHeaders,
+        ...perCallExtraHeaders,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      };
+      if (idempotencyKey !== undefined) {
+        headers["Idempotency-Key"] = idempotencyKey;
+      }
+
+      const limit = deadline(timeoutMs, opts?.signal);
+      let response: Response;
+      let text: string;
+      try {
+        response = await (options.fetch ?? globalThis.fetch)(
+          `${host}/api/v1/bitsnap.v1.${service}/${method}`,
+          {
+            method: "POST",
+            headers,
+            body: serializedBody,
+            signal: limit.signal,
+          },
+        );
+        if (response.status === 401 && auth.canRefresh && attempt === 0) {
+          await response.body?.cancel().catch(() => {});
+          continue;
+        }
+        text = await response.text();
+      } finally {
+        limit.done();
+      }
+
+      let parsed: unknown = text;
+      try {
+        parsed = text === "" ? {} : JSON.parse(text);
+      } catch {}
+      if (!response.ok) {
+        throw BitsnapApiError.fromResponse(
+          response.status,
+          parsed,
+          response.headers.get("x-request-id") ?? undefined,
+          response.headers,
+        );
+      }
+      return parsed as Res;
     }
-    const limit = deadline(timeoutMs, opts?.signal);
-    let response: Response;
-    let text: string;
-    try {
-      response = await (options.fetch ?? globalThis.fetch)(
-        `${host}/api/v1/bitsnap.v1.${service}/${method}`,
-        {
-          method: "POST",
-          headers,
-          body: JSON.stringify(body ?? {}),
-          signal: limit.signal,
+  }
+
+  async function resolveEnvironment(opts?: RequestOptions): Promise<OAuthEnvironment> {
+    if (opts?.signal?.aborted) {
+      throw opts.signal.reason ?? new Error("Bitsnap request aborted");
+    }
+    if (cachedEnvironment !== undefined) return cachedEnvironment;
+    if (auth.syncEnvironment !== undefined) {
+      cachedEnvironment = auth.syncEnvironment;
+      return cachedEnvironment;
+    }
+    const existingMetaEnv = auth.oauthProvider?.getMetadata()?.environment;
+    if (existingMetaEnv !== undefined) {
+      cachedEnvironment = existingMetaEnv;
+      return cachedEnvironment;
+    }
+    if (!inflightEnvironment) {
+      const sharedOpts: RequestOptions | undefined =
+        opts?.headers !== undefined ? { headers: opts.headers } : undefined;
+      const pending = (async (): Promise<OAuthEnvironment> => {
+        if (auth.oauthProvider) {
+          await auth.oauthProvider.getToken();
+          const fetchedEnv = auth.oauthProvider.getMetadata()?.environment;
+          if (fetchedEnv !== undefined) {
+            cachedEnvironment = fetchedEnv;
+            return fetchedEnv;
+          }
+        }
+        const account = await call<T.GetAccountResponse>(
+          "AccountService",
+          "GetAccount",
+          undefined,
+          false,
+          sharedOpts,
+        );
+        if (account.environment === "ENVIRONMENT_TEST") {
+          cachedEnvironment = "test";
+          return "test";
+        }
+        if (account.environment === "ENVIRONMENT_LIVE") {
+          cachedEnvironment = "live";
+          return "live";
+        }
+        throw new Error(
+          `createBitsnapClient.resolveEnvironment: unexpected environment "${String(account.environment)}".`,
+        );
+      })();
+      inflightEnvironment = pending;
+      pending.then(
+        () => {
+          if (inflightEnvironment === pending) inflightEnvironment = undefined;
+        },
+        () => {
+          if (inflightEnvironment === pending) inflightEnvironment = undefined;
         },
       );
-      text = await response.text();
-    } finally {
-      limit.done();
     }
-    let parsed: unknown = text;
-    try {
-      parsed = text === "" ? {} : JSON.parse(text);
-    } catch {}
-    if (!response.ok) {
-      throw BitsnapApiError.fromResponse(
-        response.status,
-        parsed,
-        response.headers.get("x-request-id") ?? undefined,
-        response.headers,
-      );
-    }
-    return parsed as Res;
+    return raceWithSignal(inflightEnvironment, opts?.signal);
   }
 
   const read =
@@ -156,8 +443,14 @@ export function createBitsnapClient(options: BitsnapClientOptions) {
       call<Res>(service, method, request, true, opts);
 
   return {
-    /** "test" or "live", read from the key prefix; undefined for other tokens. */
-    environment: keyEnvironment(apiKey),
+    /** "test" or "live", read from the key prefix or explicit options.environment; undefined for opaque tokens. */
+    environment: auth.syncEnvironment,
+    /**
+     * Resolves and caches the credential's environment (`"test"` or `"live"`).
+     * Uses cached `bitsnap_environment` from M2M `/oauth/token` or `client.environment`
+     * with zero extra RTT when available, otherwise falls back to `account.get()`.
+     */
+    resolveEnvironment,
     host,
 
     account: {
