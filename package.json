@@ -96,6 +96,11 @@
       "import": "./dist/oauth.mjs",
       "require": "./dist/oauth.js"
     },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "import": "./dist/search.mjs",
+      "require": "./dist/search.js"
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {
@@ -120,6 +125,9 @@
       ],
       "oauth": [
         "./dist/oauth.d.ts"
+      ],
+      "search": [
+        "./dist/search.d.ts"
       ]
     }
   }

@@ -1,0 +1,23 @@
+{
+  "type": "delivery",
+  "methods": [
+    {
+      "name": "Kurier",
+      "priceMinor": 1500,
+      "currency": "PLN",
+      "from": true,
+      "freeOverMinor": 20000,
+      "minDays": 1,
+      "maxDays": 2
+    },
+    {
+      "name": "Odbiór osobisty",
+      "priceMinor": 0,
+      "currency": "PLN",
+      "from": false,
+      "freeOverMinor": null,
+      "minDays": null,
+      "maxDays": null
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "legal",
+  "termsUrl": "https://firma.example/regulamin",
+  "privacyUrl": "https://bitsnap.pl/regulations/polityka-prywatnosci",
+  "seller": {
+    "name": "Kubkarnia sp. z o.o.",
+    "address": "Gliniana 1, 00-001 Warszawa, NIP: 1234567890"
+  }
+}

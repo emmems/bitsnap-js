@@ -38,6 +38,7 @@ It uses modern libraries like:
 - Lists storefront-visible product categories (`BitsnapBackend.getCategories`)
 - Reads published reviews of the whole shop or of one product (`BitsnapBackend.getShopTestimonials`, `getProductTestimonials`)
 - Reads the shop's Google Business Profile reviews (`BitsnapBackend.getGoogleReviews`)
+- Searches a shop from the buyer's browser (`bitsnap-js/search`)
 - Handles product variants
 - Supports product availability notifications
 
@@ -575,6 +576,118 @@ try {
   }
 }
 ```
+
+## Shop search in the browser (`bitsnap-js/search`)
+
+`bitsnap-js/search` gives a shop with its own front end a search box: products,
+categories, pages and short answers about the shop's rules (returns, delivery,
+terms, contact). It needs no API key and is the entry of this package made for
+the browser.
+
+- **Call it from the buyer's browser, not from your server.** The limits count per
+  IP address, so a server would put all its buyers into the limit of one visitor.
+- **Set your shop's domain in Settings → Branding ("Website address").** The browser
+  gives the answer only to a page on that domain (CORS). `localhost` works without it.
+
+```ts
+import {
+  BitsnapApiError,
+  createShopSearchClient,
+  type ShopSearchProduct,
+} from "bitsnap-js/search";
+
+const shopSearch = createShopSearchClient({ projectId: "YOUR_PROJECT_ID" });
+const input = document.querySelector<HTMLInputElement>("#search")!;
+const results = document.querySelector<HTMLElement>("#results")!;
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+let request: AbortController | undefined;
+
+input.addEventListener("input", () => {
+  clearTimeout(timer);
+  request?.abort(); // drop the answer to the older text
+  const q = input.value.trim();
+  if (q === "") results.replaceChildren(); // send nothing for an empty box
+  else timer = setTimeout(() => runSearch(q), 200);
+});
+
+async function runSearch(q: string) {
+  request = new AbortController();
+  const { signal } = request;
+  try {
+    const { products } = await shopSearch.search(
+      { q, kinds: "product", answerCards: false, limit: 8 },
+      { signal },
+    );
+    results.replaceChildren(
+      ...products.map((product, position) => {
+        const link = document.createElement("a");
+        link.href = `/sklep/product/${product.slug}`; // your own product page
+        link.textContent = `${product.title} ${priceLabel(product)}`;
+        link.addEventListener("click", () => {
+          void shopSearch.trackClick({ q, position, resultKind: product.kind });
+        });
+        return link;
+      }),
+    );
+  } catch (error) {
+    if (signal.aborted) return; // the buyer typed on
+    if (error instanceof BitsnapApiError && error.status === 404) input.hidden = true;
+    else results.textContent = "Search does not work right now. Try again in a moment.";
+  }
+}
+
+function priceLabel({ price, quoteOnly }: ShopSearchProduct): string {
+  // No price: priced on request, or it could not be read just now. Never show 0.
+  if (!price) return quoteOnly ? "Wyceń" : "";
+  const amount = new Intl.NumberFormat("pl-PL", {
+    style: "currency",
+    currency: price.currency,
+  }).format(price.amountMinor / 100);
+  return price.from ? `od ${amount}` : amount;
+}
+```
+
+`searchShop({ projectId, q, … }, options?)` and `trackSearchClick({ projectId, … }, options?)`
+do the same without a client.
+
+**Parameters** of a search: `q`, `locale`, `kinds`, `answerCards`, `category`, `sort`
+(`relevance`, `bestselling`, `price_asc`, `price_desc`), `inStockOnly`, `limit` (1-48, default 10)
+and `offset`. `kinds` and `category` take one value or an array. There is a next page while
+`offset + limit < totalCount`.
+
+**Options**: `host`, `fetch`, `timeoutMs` (default 10000), and `signal` per call. A page on a Bitsnap
+host (`<name>.bitsnap.site` or a domain connected to Bitsnap) passes `host: ""` to call its own host.
+
+**Answer**: `products`, `categories`, `pages`, `answerCards`, `totalCount`, `relaxedQuery` (not every
+word had to match: say "similar results") and `baseUrl`.
+
+- `price: null` means: show no price. With `quoteOnly: true` the product is priced on request; with
+  `quoteOnly: false` the price could not be read just now, so let the product page tell it. A product
+  can have both `quoteOnly: true` and a `price`.
+- `price.compareAtMinor` is the lowest price of the 30 days before the promotion (Omnibus).
+- To link to the shop's pages on Bitsnap, use `resolveSearchUrl(item.url, answer.baseUrl)`. It returns
+  an absolute `http(s)` address, or `null`: show the result without a link then. It works for the links
+  in answer cards too. `imageUrl` is already absolute.
+- New page kinds and answer cards may appear. A page of an unknown `kind` is kept: show it as a plain
+  page. An answer card this version does not know is left out.
+
+**Clicks**: `trackClick` tells the seller which searches lead somewhere. `position` is the place of the
+result in its own list, from 0. The call never throws or rejects, and the request outlives the page, so
+do not wait for it. Do not send clicks on answer cards.
+
+**Errors**: a non-2xx answer rejects with `BitsnapApiError`. Decide by `status`:
+
+| `status` | Meaning | What to do |
+| --- | --- | --- |
+| 400 | A wrong parameter; `reason` names it (`invalid_kinds`, `invalid_sort`, …) | Fix the call |
+| 404 | Search is not switched on, or there is no such shop | Hide the search box |
+| 429 | Too many requests | Wait a few seconds (`retryAfter` when the browser can read it) |
+| 503 | The shop is on hold (`reason: "shop_paused"`) or Bitsnap is under maintenance (`retryAfter`) | Try again later |
+| other 5xx | A failure on our side, maybe with no JSON | Try again later |
+
+An aborted search rejects with the reason of your signal (an `AbortError`), a timeout with a
+`DOMException` named `TimeoutError`, a network or CORS failure with the `TypeError` of `fetch`.
 
 ## Command line (`bitsnap` CLI)
 

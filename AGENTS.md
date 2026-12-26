@@ -3,7 +3,8 @@
 `bitsnap-js` is the server SDK for public products, checkout links, notifications
 and HMAC-SHA512 webhook verification, and a client for Bitsnap's public API
 (`createBitsnapClient`). Use Node.js, including Next.js Node routes
-or Astro with a Node adapter. Keep this package out of client components/islands.
+or Astro with a Node adapter. Keep this package out of client components/islands,
+with one exception: `bitsnap-js/search` is made for the browser.
 
 ## Install and configure
 
@@ -49,6 +50,28 @@ as its fifth argument (`categoryGroups` filters AND across groups, OR within eac
 `getCategories(projectID, { locale?, group? })` returns `{ items }` of visible storefront
 categories (each with `imageUrl`, server-sanitised `descriptionHtml`, `group` and typed `metadata`), and `getProduct(projectID, id)` returns its product at `result?.data.result`.
 `getProducts` items may carry `badges` (`{ key, label, tone, kind }[]`, unknown strings possible) and `compareAtPrice`; draw a `sale` badge only next to the 30-day lowest price (`compareAtPrice`), never alone (Omnibus). `getProduct` has neither. Only `getProducts` sets them (not with `includeDrafts`, which uses the API v1 path); `compareAtPrice` pairs with `price`, and `sale` is dropped when the card and details prices differ.
+
+## Search the shop from the browser
+
+```ts
+import { createShopSearchClient } from "bitsnap-js/search";
+
+const shopSearch = createShopSearchClient({ projectId }); // the public project ID, no API key
+const { products } = await shopSearch.search({ q, kinds: "product", limit: 8 }, { signal });
+void shopSearch.trackClick({ q, position, resultKind: product.kind }); // when the buyer opens a result
+```
+
+- Call it from the buyer's browser, never from a server: limits count per IP address.
+- The shop's domain must be set in Settings → Branding ("Website address"), or CORS blocks
+  the answer. `localhost` is allowed. A page on a Bitsnap host passes `host: ""`.
+- Wait about 200 ms after the last key, abort the older request, send nothing for an empty box.
+- Link to your own product page with `product.slug`, or use
+  `resolveSearchUrl(item.url, answer.baseUrl)` (`null`: show no link).
+- `price: null` means show no price, never 0; with `quoteOnly` show "Wyceń" (priced on request).
+  Amounts are in minor units.
+- `position` is the index in the result's own list, from 0. `trackClick` never rejects.
+- Failures throw `BitsnapApiError`; branch on `e.status`: 404 search is off (hide the box),
+  429 wait a few seconds, 503 shop on hold or maintenance, other 5xx try again later.
 
 ## Show the shop's reviews
 

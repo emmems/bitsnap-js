@@ -1,4 +1,5 @@
 import * as z from "zod";
+import * as search from "./search.models";
 
 export namespace BitsnapModels {
   export const BaselinkerFieldsSchema = z.object({
@@ -330,4 +331,23 @@ export namespace BitsnapModels {
       }),
     }),
   );
+
+  // Shop search (`bitsnap-js/search`); defined in search.models.ts.
+  export const ShopSearchPriceSchema = search.ShopSearchPriceSchema;
+  export type ShopSearchPrice = search.ShopSearchPrice;
+  export const ShopSearchProductSchema = search.ShopSearchProductSchema;
+  export type ShopSearchProduct = search.ShopSearchProduct;
+  export const ShopSearchCategorySchema = search.ShopSearchCategorySchema;
+  export type ShopSearchCategory = search.ShopSearchCategory;
+  export const ShopSearchPageSchema = search.ShopSearchPageSchema;
+  export type ShopSearchPage = search.ShopSearchPage;
+  export const ShopSearchOwnResultSchema = search.ShopSearchOwnResultSchema;
+  export type ShopSearchOwnResult = search.ShopSearchOwnResult;
+  export const AnswerCardSchema = search.AnswerCardSchema;
+  export type AnswerCard = search.AnswerCard;
+  export const ShopSearchResponseSchema = search.ShopSearchResponseSchema;
+  export type ShopSearchResponse = search.ShopSearchResponse;
+  export type ShopSearchPageKind = search.ShopSearchPageKind;
+  export type ShopSearchKind = search.ShopSearchKind;
+  export type ShopSearchSort = search.ShopSearchSort;
 }
