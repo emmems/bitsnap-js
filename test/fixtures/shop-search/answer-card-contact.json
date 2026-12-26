@@ -1,0 +1,8 @@
+{
+  "type": "contact",
+  "name": "Kubkarnia sp. z o.o.",
+  "address": "Gliniana 1, 00-001 Warszawa, NIP: 1234567890",
+  "phone": "600 100 200",
+  "email": "sklep@kubkarnia.example",
+  "contactUrl": "/kontakt"
+}
