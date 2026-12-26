@@ -73,7 +73,8 @@ export type TrackSearchClickParams = ShopSearchClick & {
 export type ShopSearchRequestOptions = {
   /**
    * Default `https://bitsnap.pl`. A page on a Bitsnap host (`<name>.bitsnap.site`
-   * or a domain connected to Bitsnap) passes `""` to call its own host.
+   * or a domain connected to Bitsnap) passes `""` to call its own host, except a
+   * website uploaded as a ZIP: it serves no API and keeps the default.
    */
   host?: string;
   /** Replace `fetch` (tests, proxies). */

@@ -658,6 +658,7 @@ and `offset`. `kinds` and `category` take one value or an array. There is a next
 
 **Options**: `host`, `fetch`, `timeoutMs` (default 10000), and `signal` per call. A page on a Bitsnap
 host (`<name>.bitsnap.site` or a domain connected to Bitsnap) passes `host: ""` to call its own host.
+The exception is a website uploaded as a ZIP: it serves no API, so it keeps the default host.
 
 **Answer**: `products`, `categories`, `pages`, `answerCards`, `totalCount`, `relaxedQuery` (not every
 word had to match: say "similar results") and `baseUrl`.
