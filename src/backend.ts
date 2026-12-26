@@ -396,7 +396,7 @@ export async function getCategories(
   }
 }
 
-export type GetTestimonialsOptions = {
+type GetTestimonialsOptionsShape = {
   /** Only reviews with this star rating (1-5). The summary still covers all ratings. */
   rating?: number;
   /** Page size, 1-100 (default 20). */
@@ -408,7 +408,7 @@ export type GetTestimonialsOptions = {
 async function getTestimonialsPage(
   projectID: string,
   product: string | undefined,
-  options: GetTestimonialsOptions = {},
+  options: GetTestimonialsOptionsShape = {},
   requestInit?: RequestInit
 ): Promise<BitsnapModels.TestimonialsPage> {
   const params = new URLSearchParams();
@@ -431,7 +431,7 @@ async function getTestimonialsPage(
  */
 export async function getShopTestimonials(
   projectID: string,
-  options?: GetTestimonialsOptions,
+  options?: GetTestimonialsOptionsShape,
   requestInit?: RequestInit
 ): Promise<BitsnapModels.TestimonialsPage> {
   return getTestimonialsPage(projectID, undefined, options, requestInit);
@@ -444,13 +444,13 @@ export async function getShopTestimonials(
 export async function getProductTestimonials(
   projectID: string,
   productID: string,
-  options?: GetTestimonialsOptions,
+  options?: GetTestimonialsOptionsShape,
   requestInit?: RequestInit
 ): Promise<BitsnapModels.TestimonialsPage> {
   return getTestimonialsPage(projectID, productID, options, requestInit);
 }
 
-export type GetGoogleReviewsOptions = {
+type GetGoogleReviewsOptionsShape = {
   /** Reviews to return, an integer 1-50 (default 10 on the server). */
   limit?: number;
 };
@@ -469,7 +469,7 @@ export type GetGoogleReviewsOptions = {
  */
 export async function getGoogleReviews(
   projectID: string,
-  options: GetGoogleReviewsOptions = {},
+  options: GetGoogleReviewsOptionsShape = {},
   requestInit?: RequestInit
 ): Promise<BitsnapModels.GoogleReviews | null> {
   const params = new URLSearchParams();
@@ -855,7 +855,7 @@ export type ProductWriteResult = zod.infer<typeof productWriteResultSchema>;
 export type ManagedProductStatus = zod.infer<typeof managedStatusSchema>;
 
 /** Variant input. With `id` it replaces that variant; without it a new one is created. */
-export type ProductVariantInput = {
+type ProductVariantInputShape = {
   id?: string;
   name: string;
   priceAmount: number;
@@ -863,7 +863,7 @@ export type ProductVariantInput = {
   availableQuantity?: number;
 };
 
-export type CreateProductInput = {
+type CreateProductInputShape = {
   name: string;
   description?: string;
   priceAmount: number;
@@ -871,11 +871,11 @@ export type CreateProductInput = {
   images?: string[];
   availableQuantity?: number;
   status?: ManagedProductStatus;
-  variants?: ProductVariantInput[];
+  variants?: ProductVariantInputShape[];
   isDeliverable?: boolean;
 };
 
-export type UpdateProductInput = Partial<CreateProductInput> & {
+type UpdateProductInputShape = Partial<CreateProductInputShape> & {
   /** Optimistic concurrency token. Mismatch -> BitsnapApiError 409 REVISION_CONFLICT. */
   revision?: number;
 };
@@ -991,7 +991,7 @@ function managedFromApi(product: ApiV1.Product): ManagedProduct {
   });
 }
 
-function variantToApi(variant: ProductVariantInput): ApiV1.VariantInput {
+function variantToApi(variant: ProductVariantInputShape): ApiV1.VariantInput {
   return {
     ...(variant.id != null ? { id: variant.id } : {}),
     name: variant.name,
@@ -1026,7 +1026,7 @@ export async function getManagedProduct(
 /** Creates a product (needs products:write). Prices in minor units; see notes above on availableQuantity. */
 export async function createProduct(
   projectID: string,
-  input: CreateProductInput,
+  input: CreateProductInputShape,
   requestInit?: RequestInit
 ): Promise<ProductWriteResult> {
   void projectID;
@@ -1061,7 +1061,7 @@ export async function createProduct(
 export async function updateProduct(
   projectID: string,
   productID: string,
-  patch: UpdateProductInput,
+  patch: UpdateProductInputShape,
   requestInit?: RequestInit
 ): Promise<ProductWriteResult> {
   const client = apiClient();
@@ -1107,7 +1107,7 @@ export async function updateProduct(
   return writeResult(product);
 }
 
-function toVariantInput(v: ManagedProductVariant): ProductVariantInput {
+function toVariantInput(v: ManagedProductVariant): ProductVariantInputShape {
   return {
     id: v.id,
     name: v.name,
@@ -1123,7 +1123,7 @@ async function patchVariants(
   projectID: string,
   productID: string,
   opts: WriteOpts | undefined,
-  mutate: (variants: ProductVariantInput[]) => ProductVariantInput[]
+  mutate: (variants: ProductVariantInputShape[]) => ProductVariantInputShape[]
 ) {
   const product = await getManagedProduct(projectID, productID, opts?.requestInit);
   return updateProduct(
@@ -1141,7 +1141,7 @@ async function patchVariants(
 export async function upsertVariant(
   projectID: string,
   productID: string,
-  variant: ProductVariantInput,
+  variant: ProductVariantInputShape,
   opts?: WriteOpts
 ): Promise<ProductWriteResult> {
   return patchVariants(projectID, productID, opts, (variants) => {
@@ -1240,6 +1240,16 @@ export const BitsnapBackend = {
   setStock,
 };
 
+// Declared as `…Shape`: an alias with the name of its target is published as `type X = X`,
+// because the bundler of the .d.ts files drops the qualifier.
+export type {
+  GetTestimonialsOptionsShape as GetTestimonialsOptions,
+  GetGoogleReviewsOptionsShape as GetGoogleReviewsOptions,
+  ProductVariantInputShape as ProductVariantInput,
+  CreateProductInputShape as CreateProductInput,
+  UpdateProductInputShape as UpdateProductInput,
+};
+
 export namespace BitsnapBackend {
   export type AuthConfig = BitsnapAuthConfig;
   export type GetProductsOptions = GetProductsOptionsShape;
@@ -1250,13 +1260,13 @@ export namespace BitsnapBackend {
   export type ResolvedBadge = BitsnapModels.ResolvedBadge;
   export type BadgeKey = BitsnapModels.BadgeKey;
   export type BadgeTone = BitsnapModels.BadgeTone;
-  export type GetTestimonialsOptions = import("./backend").GetTestimonialsOptions;
+  export type GetTestimonialsOptions = GetTestimonialsOptionsShape;
   export type Testimonial = BitsnapModels.Testimonial;
   export type TestimonialReply = BitsnapModels.TestimonialReply;
   export type ReviewedProduct = BitsnapModels.ReviewedProduct;
   export type TestimonialSummary = BitsnapModels.TestimonialSummary;
   export type TestimonialsPage = BitsnapModels.TestimonialsPage;
-  export type GetGoogleReviewsOptions = import("./backend").GetGoogleReviewsOptions;
+  export type GetGoogleReviewsOptions = GetGoogleReviewsOptionsShape;
   export type GoogleReviews = BitsnapModels.GoogleReviews;
   export type GoogleReview = BitsnapModels.GoogleReview;
   export type GoogleReviewReply = BitsnapModels.GoogleReviewReply;
@@ -1264,9 +1274,9 @@ export namespace BitsnapBackend {
   export type ManagedProduct = zod.infer<typeof managedProductSchema>;
   export type ManagedProductVariant = zod.infer<typeof managedVariantSchema>;
   export type ManagedProductStatus = zod.infer<typeof managedStatusSchema>;
-  export type ProductVariantInput = import("./backend").ProductVariantInput;
-  export type CreateProductInput = import("./backend").CreateProductInput;
-  export type UpdateProductInput = import("./backend").UpdateProductInput;
+  export type ProductVariantInput = ProductVariantInputShape;
+  export type CreateProductInput = CreateProductInputShape;
+  export type UpdateProductInput = UpdateProductInputShape;
   export type ProductWriteResult = zod.infer<typeof productWriteResultSchema>;
 }
 

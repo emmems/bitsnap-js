@@ -1,4 +1,4 @@
-// Compiled against dist by search.contract.test.cjs; never run.
+// Compiled against dist by types.contract.test.cjs; never run.
 import type { BitsnapModels } from "bitsnap-js/models";
 import type * as search from "bitsnap-js/search";
 

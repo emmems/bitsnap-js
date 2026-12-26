@@ -438,28 +438,6 @@ test("bitsnap-js/search resolves for import, require and types", () => {
   assert.deepEqual(pkg.typesVersions["*"].search, [pkg.exports["./search"].types]);
 });
 
-test("the published types of BitsnapModels and bitsnap-js/search are the same and real", () => {
-  const ts = require("typescript");
-  const program = ts.createProgram([path.join(__dirname, "search.types.ts")], {
-    lib: ["lib.es2022.d.ts", "lib.dom.d.ts"],
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    noEmit: true,
-    skipLibCheck: true,
-    strict: true,
-    target: ts.ScriptTarget.ES2022,
-    types: [],
-  });
-  const messages = ts
-    .getPreEmitDiagnostics(program)
-    .map((d) => `${d.start}: ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`);
-  assert.deepEqual(messages, []);
-  assert.doesNotMatch(
-    readFileSync(path.join(root, "dist/models.d.ts"), "utf8"),
-    /type ((?:ShopSearch|AnswerCard)\w*) = \1;/,
-  );
-});
-
 test("the browser bundle of bitsnap-js/search has no Node code and runs without Node globals", async () => {
   // esbuild is a dependency of tsup, so it is resolved from there.
   const esbuild = createRequire(require.resolve("tsup"))("esbuild");
