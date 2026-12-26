@@ -588,6 +588,9 @@ the browser.
   IP address, so a server would put all its buyers into the limit of one visitor.
 - **Set your shop's domain in Settings → Branding ("Website address").** The browser
   gives the answer only to a page on that domain (CORS). `localhost` works without it.
+- **With a Content Security Policy**, add `https://bitsnap.pl` to `connect-src`, or the search fails with
+  a `TypeError`. Without `'unsafe-eval'` in `script-src` the browser reports one blocked `eval`: zod checks
+  whether it may use it. The search works without it, so do not add it.
 
 ```ts
 import {

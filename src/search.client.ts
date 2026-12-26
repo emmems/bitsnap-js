@@ -1,28 +1,30 @@
 import { clientHeaders, withClientParam } from "./client.header";
 import { BitsnapApiError } from "./errors";
 import {
-  type ShopSearchKind,
+  type SearchKind as ShopSearchKind,
+  type SearchSort as ShopSearchSort,
   type ShopSearchResponse,
   ShopSearchResponseSchema,
-  type ShopSearchSort,
 } from "./search.models";
 
 export { BitsnapApiError };
 export type {
   AnswerCard,
+  SearchKind as ShopSearchKind,
+  SearchPageKind as ShopSearchPageKind,
+  SearchSort as ShopSearchSort,
   ShopSearchCategory,
-  ShopSearchKind,
   ShopSearchOwnResult,
   ShopSearchPage,
-  ShopSearchPageKind,
   ShopSearchPrice,
   ShopSearchProduct,
   ShopSearchResponse,
-  ShopSearchSort,
 } from "./search.models";
 
 const DEFAULT_HOST = "https://bitsnap.pl";
 const DEFAULT_TIMEOUT_MS = 10_000;
+/** The longest delay `setTimeout` can hold; a longer one, or Infinity, would fire at once. */
+const MAX_TIMEOUT_MS = 2 ** 31 - 1;
 /** The longest `q` the click endpoint takes. */
 const MAX_CLICK_QUERY_LENGTH = 500;
 
@@ -113,7 +115,7 @@ function withDeadline<T>(
       stop(signal?.reason ?? new DOMException("Bitsnap request aborted", "AbortError"));
     const timer = setTimeout(
       () => stop(new DOMException(`Bitsnap request timed out after ${ms} ms`, "TimeoutError")),
-      ms,
+      Math.min(ms, MAX_TIMEOUT_MS),
     );
     const cleanUp = () => {
       clearTimeout(timer);

@@ -332,22 +332,23 @@ export namespace BitsnapModels {
     }),
   );
 
-  // Shop search (`bitsnap-js/search`); defined in search.models.ts.
+  // Shop search (`bitsnap-js/search`); defined in search.models.ts. `type X = search.X` would be
+  // published as `type X = X`: the bundler of the .d.ts files drops the `search.`.
   export const ShopSearchPriceSchema = search.ShopSearchPriceSchema;
-  export type ShopSearchPrice = search.ShopSearchPrice;
+  export type ShopSearchPrice = z.infer<typeof ShopSearchPriceSchema>;
   export const ShopSearchProductSchema = search.ShopSearchProductSchema;
-  export type ShopSearchProduct = search.ShopSearchProduct;
+  export type ShopSearchProduct = z.infer<typeof ShopSearchProductSchema>;
   export const ShopSearchCategorySchema = search.ShopSearchCategorySchema;
-  export type ShopSearchCategory = search.ShopSearchCategory;
+  export type ShopSearchCategory = z.infer<typeof ShopSearchCategorySchema>;
   export const ShopSearchPageSchema = search.ShopSearchPageSchema;
-  export type ShopSearchPage = search.ShopSearchPage;
+  export type ShopSearchPage = z.infer<typeof ShopSearchPageSchema>;
   export const ShopSearchOwnResultSchema = search.ShopSearchOwnResultSchema;
-  export type ShopSearchOwnResult = search.ShopSearchOwnResult;
+  export type ShopSearchOwnResult = z.infer<typeof ShopSearchOwnResultSchema>;
   export const AnswerCardSchema = search.AnswerCardSchema;
-  export type AnswerCard = search.AnswerCard;
+  export type AnswerCard = z.infer<typeof AnswerCardSchema>;
   export const ShopSearchResponseSchema = search.ShopSearchResponseSchema;
-  export type ShopSearchResponse = search.ShopSearchResponse;
-  export type ShopSearchPageKind = search.ShopSearchPageKind;
-  export type ShopSearchKind = search.ShopSearchKind;
-  export type ShopSearchSort = search.ShopSearchSort;
+  export type ShopSearchResponse = z.infer<typeof ShopSearchResponseSchema>;
+  export type ShopSearchPageKind = search.SearchPageKind;
+  export type ShopSearchKind = search.SearchKind;
+  export type ShopSearchSort = search.SearchSort;
 }

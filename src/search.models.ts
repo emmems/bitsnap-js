@@ -18,7 +18,7 @@ function listOf<Item extends z.ZodType>(item: Item) {
   });
 }
 
-export type ShopSearchPageKind =
+export type SearchPageKind =
   | "site_page"
   | "site_section"
   | "faq"
@@ -27,14 +27,14 @@ export type ShopSearchPageKind =
   | "zip_page";
 
 /** What a search can find. `own_result` is reserved and finds nothing today. */
-export type ShopSearchKind =
+export type SearchKind =
   | "product"
   | "category"
-  | ShopSearchPageKind
+  | SearchPageKind
   | "own_result";
 
 /** The price sorts use the regular price, as `getProducts` does. */
-export type ShopSearchSort =
+export type SearchSort =
   | "relevance"
   | "bestselling"
   | "price_asc"
@@ -94,7 +94,7 @@ export type ShopSearchCategory = z.infer<typeof ShopSearchCategorySchema>;
 
 export const ShopSearchPageSchema = z.object({
   /** New kinds may appear; treat one you do not know as a plain page. */
-  kind: z.string() as z.ZodType<ShopSearchPageKind | (string & {})>,
+  kind: z.string() as z.ZodType<SearchPageKind | (string & {})>,
   title: z.string(),
   snippet: z.string(),
   /** A path, an absolute URL, or `null` when no Bitsnap address shows the page. */

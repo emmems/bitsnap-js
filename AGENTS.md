@@ -63,7 +63,8 @@ void shopSearch.trackClick({ q, position, resultKind: product.kind }); // when t
 
 - Call it from the buyer's browser, never from a server: limits count per IP address.
 - The shop's domain must be set in Settings → Branding ("Website address"), or CORS blocks
-  the answer. `localhost` is allowed. A page on a Bitsnap host passes `host: ""`.
+  the answer. `localhost` is allowed. A page on a Bitsnap host passes `host: ""`, except a
+  website uploaded as a ZIP. With a CSP, add `https://bitsnap.pl` to `connect-src`.
 - Wait about 200 ms after the last key, abort the older request, send nothing for an empty box.
 - Link to your own product page with `product.slug`, or use
   `resolveSearchUrl(item.url, answer.baseUrl)` (`null`: show no link).

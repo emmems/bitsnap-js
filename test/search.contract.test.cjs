@@ -92,6 +92,13 @@ test("a page of an unknown kind is kept", async () => {
   assert.deepEqual((await searchAnswer(response)).pages, response.pages);
 });
 
+test("a category and a page without a Bitsnap address are kept", async () => {
+  const response = fixture("response");
+  response.categories[0].url = null;
+  response.pages[0].url = null;
+  assert.deepEqual(await searchAnswer(response), response);
+});
+
 test("an unknown answer card and malformed items are left out, the rest stays", async () => {
   const response = fixture("response");
   const broken = structuredClone(response);
@@ -319,6 +326,13 @@ test("a timeout covers the connection and the body, and aborts the request", asy
   }
 });
 
+test("a timeout longer than a timer can hold does not fire at once", async () => {
+  const slow = () => new Promise((resolve) => setTimeout(() => resolve(reply(fixture("response"))), 20));
+  for (const timeoutMs of [Infinity, 3e9]) {
+    assert.deepEqual(await searchShop({ projectId: "p", q: "x" }, { fetch: slow, timeoutMs }), fixture("response"));
+  }
+});
+
 test("the caller's abort rejects with its own reason, not as a timeout", async () => {
   const hang = () => new Promise(() => {});
   const controller = new AbortController();
@@ -422,6 +436,28 @@ test("bitsnap-js/search resolves for import, require and types", () => {
   assert.deepEqual(names.split(","), Object.keys(search).sort());
   assert.ok(existsSync(path.join(root, pkg.exports["./search"].types)));
   assert.deepEqual(pkg.typesVersions["*"].search, [pkg.exports["./search"].types]);
+});
+
+test("the published types of BitsnapModels and bitsnap-js/search are the same and real", () => {
+  const ts = require("typescript");
+  const program = ts.createProgram([path.join(__dirname, "search.types.ts")], {
+    lib: ["lib.es2022.d.ts", "lib.dom.d.ts"],
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    noEmit: true,
+    skipLibCheck: true,
+    strict: true,
+    target: ts.ScriptTarget.ES2022,
+    types: [],
+  });
+  const messages = ts
+    .getPreEmitDiagnostics(program)
+    .map((d) => `${d.start}: ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`);
+  assert.deepEqual(messages, []);
+  assert.doesNotMatch(
+    readFileSync(path.join(root, "dist/models.d.ts"), "utf8"),
+    /type ((?:ShopSearch|AnswerCard)\w*) = \1;/,
+  );
 });
 
 test("the browser bundle of bitsnap-js/search has no Node code and runs without Node globals", async () => {
